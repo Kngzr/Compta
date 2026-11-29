@@ -259,6 +259,44 @@ section.ecr h3 { font: 700 1.1rem var(--font-display); }
 .foot b { display: block; font: 800 1.15rem var(--font-display); color: var(--ink); }
 .foot span { font-size: .92rem; }
 
+/* Tuiles épurées : cartes sombres unies, un seul accent rouge */
+.tiles { gap: 14px; }
+.tile, .tile.g0, .tile.g1, .tile.g2, .tile.g3, .tile.g4, .tile.g5 { min-height: 148px; padding: 16px 16px 18px; background: var(--paper-2); color: var(--ink); border: 1px solid var(--rule-soft); border-radius: 14px; box-shadow: none; }
+.tile::after { display: none; }
+.tile:hover { transform: none; border-color: var(--red); background: var(--sheet); box-shadow: none; }
+.tile .fol { font: 700 1.5rem/1 var(--font-display); font-stretch: 85%; color: var(--red-text); opacity: 1; }
+.tile .fol .ico { width: 30px; height: 30px; }
+.tile .tn { font-size: 1.05rem; color: var(--ink); }
+.tile .td, .tile.g2 .td { opacity: 1; color: var(--ink-soft); font-size: .9rem; }
+.tile .tp, .tile.g2 .tp { background: none; padding: 0; right: 16px; top: 17px; color: var(--ink-soft); font-size: .76rem; }
+.tile .tbar, .tile.g2 .tbar { height: 3px; background: var(--red); left: 16px; right: auto; bottom: 0; border-radius: 3px 3px 0 0; }
+@media (max-width: 420px) { .tile, .tile.g0, .tile.g1, .tile.g2, .tile.g3, .tile.g4, .tile.g5 { min-height: 136px; padding: 13px 13px 16px; } .tile .tp { right: 13px; top: 14px; } }
+.tile .fol { margin-bottom: 12px; }
+
+/* Bandeau Kexia v2 : page de journal rouge, marge double, bande de chiffres */
+.hero { padding: 34px 24px 0 46px; border-radius: 18px;
+  background:
+    linear-gradient(90deg, transparent 22px, rgba(255, 255, 255, .55) 22px 23px, transparent 23px 26px, rgba(255, 255, 255, .55) 26px 27px, transparent 27px),
+    repeating-linear-gradient(to bottom, transparent 0 31px, rgba(255, 255, 255, .09) 31px 32px),
+    linear-gradient(150deg, #e0101c 0%, #b00c1a 55%, #7a0914 100%); }
+.hero h1 { font-size: clamp(3.4rem, 13vw, 6.2rem); line-height: .9; padding-bottom: 0; margin-bottom: 18px; letter-spacing: -.03em; }
+.hero h1::after { display: none; }
+.hero .gdot { display: inline-block; width: .17em; height: .17em; border-radius: 50%; background: var(--hl); margin-left: .06em; transform: translateY(-.02em); }
+.hero .wm { right: -40px; bottom: 40px; width: 270px; height: 270px; opacity: .13; }
+.hero .sub { font: 700 1.4rem/1.25 var(--font-display); font-stretch: 88%; max-width: 15em; margin-bottom: 8px; text-wrap: balance; }
+.hero .sub2 { font-size: .98rem; max-width: 28em; margin-bottom: 20px; opacity: .85; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; position: relative; }
+.hb { font: 700 .95rem var(--font-display); padding: 10px 18px; border-radius: 10px; text-decoration: none; color: #fff; border: 1.5px solid rgba(255, 255, 255, .6); }
+.hb:hover { background: rgba(255, 255, 255, .16); }
+.hb.primary { background: #fff; color: #b00c1a; border-color: #fff; }
+.hb.primary:hover { background: #ffe9ea; }
+.tot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; max-width: none; margin: 0 -24px 0 -46px; padding: 14px 24px 14px 46px; background: rgba(0, 0, 0, .24); position: relative; }
+.tot div { display: flex; flex-direction: column-reverse; gap: 1px; align-items: flex-start; padding: 0 12px; border-left: 1px solid rgba(255, 255, 255, .25); }
+.tot div:first-child { padding-left: 0; border-left: 0; }
+.tot dd { font: 700 1.6rem/1 var(--font-num); }
+.tot dt { font: 500 .85rem var(--font-body); opacity: .85; }
+@media (max-width: 420px) { .hero { padding: 28px 18px 0 40px; } .tot { margin: 0 -18px 0 -40px; padding: 12px 18px 12px 40px; } .hero .wm { width: 220px; height: 220px; bottom: 60px; } }
+
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#28282e"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kexia"></head>
 <body>
@@ -450,13 +488,20 @@ GUIDE.ex = function (fid, t, e, sol) { var n = GUIDE.exs.filter(function (c) { r
     var n = (g === undefined ? tileN++ : g) % 6;
     return '<a class="tile g' + n + (wide ? ' wide' : '') + '" href="' + href + '" style="--p:' + (pct || 0) + '%"><span class="fol">' + (fol.charAt(0) === '<' ? fol : esc(fol)) + '</span>' + (pg ? '<span class="tp">' + esc(pg) + '</span>' : '') + '<span class="tn">' + esc(title) + '</span><span class="td">' + esc(desc || '') + '</span>' + (pct ? '<i class="tbar"></i>' : '') + '</a>';
   }
+  function heroCta() {
+    var last = store.get('gc.last', null), f = last && G.byId[last] ? G.byId[last] : G.fiches[0];
+    var h = '<a class="hb primary" href="#/f/' + f.id + '">' + (last && G.byId[last] ? 'Reprendre' : 'Commencer') + '</a>';
+    if (G.routes.length) h += '<a class="hb" href="#/revision">Réviser</a>';
+    return h;
+  }
   function viewHome() {
     tileN = 0;
     setTitle('');
     var nSeen = Object.keys(seen).filter(function (k) { return G.byId[k]; }).length;
-    var h = '<section class="hero"><svg class="wm" viewBox="0 0 32 32" aria-hidden="true"><path d="M11 7v18M11 17.5L21 7.5M11 17.5L21.5 25" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="24" cy="16" r="2.3" fill="#ffc83d"/></svg><h1>Kexia</h1>' +
+    var h = '<section class="hero"><svg class="wm" viewBox="0 0 32 32" aria-hidden="true"><path d="M11 7v18M11 17.5L21 7.5M11 17.5L21.5 25" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="24" cy="16" r="2.3" fill="#ffc83d"/></svg><h1>Kexia<i class="gdot"></i></h1>' +
       '<p class="sub">Vos notions comptables, toujours à portée de main.</p><p class="sub2">Théorie, métier et vocabulaire de la comptabilité belge, à partir de tes cours.</p>' +
-      '<dl class="tot"><div><dt>Fiches</dt><span class="dots"></span><dd>' + G.fiches.length + '</dd></div><div><dt>Termes de glossaire</dt><span class="dots"></span><dd>' + G.gloss.length + '</dd></div><div><dt>Fiches pointées</dt><span class="dots"></span><dd>' + nSeen + '</dd></div></dl>' +
+      '<div class="cta">' + heroCta() + '</div>' +
+      '<dl class="tot"><div><dd>' + G.fiches.length + '</dd><dt>fiches</dt></div><div><dd>' + G.gloss.length + '</dd><dt>termes</dt></div><div><dd>' + nSeen + '</dd><dt>pointées</dt></div></dl>' +
       '</section>' + (G.heroExtra ? G.heroExtra() : '') +
       '<div class="note"><p>Un cadre <strong>à vérifier</strong> signale un chiffre ou une règle qui change (taux, seuils, réformes). Contrôle-le avant de l\'utiliser en situation réelle.</p></div>';
     var last = store.get('gc.last', null);
@@ -603,7 +648,7 @@ GUIDE.mod('a6', 'A', 'Clôture de l\'exercice', 'Inventaire, stocks, régularisa
 GUIDE.mod('a7', 'A', 'Capitaux propres, sociétés et ASBL', 'Capital, réserves, variations, emprunts obligataires, liquidation, ASBL.');
 GUIDE.mod('a8', 'A', 'Comptes annuels', 'Cadre légal, tailles, modèles, annexe, dépôt à la BNB, consolidation.');
 GUIDE.mod('a9', 'A', 'Fiscalité de base', 'Impôt des sociétés, dépenses non admises, précompte, versements anticipés.');
-GUIDE.mod('a10', 'A', 'Comptabilité analytique', 'Charges, centres d\'analyse, stocks, seuil de rentabilité, marges, Wilson.');
+GUIDE.mod('a10', 'A', 'Comptabilité analytique', 'Charges, centres d\'analyse, stocks, seuil de rentabilité, marges.');
 GUIDE.mod('a11', 'A', 'Analyse financière (théorie)', 'Équilibre financier, résultat restructuré, ratios, cash-flow, levier.');
 GUIDE.mod('b1', 'B', 'Tâches du quotidien', 'Ce qu\'on te demande vraiment : encodage, rapprochement, relances, notes de frais.');
 GUIDE.mod('b2', 'B', 'Tâches périodiques et de clôture', 'TVA, salaires, clôtures, déclarations, dépôt des comptes.');
@@ -986,27 +1031,6 @@ En analytique, on tient une **fiche de stock** par article : entrées au coût d
 
 ## Piège
 Oublier les frais d'approche : le coût de revient du produit est sous-estimé.`});
-
-GUIDE.add({ id: 'wilson', mod: 'a10', t: 'Gestion des stocks : le modèle de Wilson',
-  s: 'La quantité économique de commande : l\'équilibre entre coût de passation et coût de possession.',
-  k: ['wilson', 'quantité économique', 'eoq', 'coût de passation', 'coût de possession', 'stock de sécurité', 'point de commande', 'rupture', 'lot économique'],
-  rel: ['cout-achat-stock', 'stocks-cloture'],
-  b: String.raw`## Le compromis
-Commander **souvent** coûte cher en passations de commande. Commander **rarement** immobilise du stock et coûte en possession (stockage, capital immobilisé, assurance). Le modèle de Wilson trouve la **quantité par commande** qui minimise le total des deux.
-
-## Formule
-Q* = racine carrée de (2 × D × S / H), où D est la demande annuelle, S le coût d'une commande, H le coût annuel de possession d'une unité.
-
-## Exemple
-D = 12 000 unités par an ; S = 50 par commande ; H = 2 par unité et par an.
-Q* = racine de (2 × 12 000 × 50 / 2) = racine de 600 000 ≈ **775 unités**.
-Nombre de commandes : 12 000 / 775 ≈ **15,5 par an**.
-
-## Limites
-Le modèle suppose une demande régulière et connue, des prix constants et pas de rupture. Il se complète par un **stock de sécurité** et un **point de commande** (délai de livraison × consommation).
-
-## Piège
-Appliquer la formule avec des unités mélangées (H par mois, D par an) : le résultat est faux.`});
 
 GUIDE.add({ id: 'comportement-charges', mod: 'a10', t: 'Comportement des charges : fixes et variables',
   s: 'Une charge variable évolue avec l\'activité, une charge fixe reste stable à court terme.',
@@ -3284,7 +3308,6 @@ GUIDE.term('Trésorerie nette', 'FRN moins BFR, ou disponibilités moins dettes 
 GUIDE.term('TVA', 'Taxe sur la valeur ajoutée : l\'entreprise collecte la TVA sur ses ventes et déduit celle de ses achats.', ['tva-mecanisme']);
 GUIDE.term('Valeur nette comptable', 'Valeur d\'acquisition moins amortissements cumulés.', ['cession-immo']);
 GUIDE.term('Variation de stock', 'Écriture de clôture constatant la différence entre stock final et stock initial.', ['stocks-cloture']);
-GUIDE.term('Wilson', 'Modèle de la quantité économique de commande.', ['wilson']);
 
 /* Cartes de révision rédigées. */
 GUIDE.card('patrimoine-bilan', "Quelle est l'égalité de base du bilan ?", '**Actif = Capitaux propres + Dettes.** Donc capitaux propres = actif − dettes.');
@@ -3344,7 +3367,6 @@ GUIDE.card('depenses-non-admises', 'Cite trois dépenses non admises.', 'Amendes
 GUIDE.card('versements-anticipes', 'À quoi servent les versements anticipés ?', "Éviter la **majoration** pour insuffisance de versements : quatre paiements trimestriels d'ISOC.");
 GUIDE.card('analytique-principes', "Qu'est-ce qu'une charge supplétive ?", "Charge **non comptabilisée** mais économiquement réelle (rémunération de l'exploitant, intérêt des fonds propres).");
 GUIDE.card('centres-analyse', 'Comment impute-t-on les charges indirectes ?', "Par **centres d'analyse** et **unités d'œuvre** : coût de l'unité d'œuvre = charges du centre / nombre d'unités.");
-GUIDE.card('wilson', 'Formule de Wilson ?', "Q* = racine de (2 × D × S / H) : D demande annuelle, S coût d'une commande, H coût annuel de possession d'une unité.");
 GUIDE.card('comportement-charges', "Comment séparer une charge mixte avec deux niveaux d'activité ?", "Part variable = écart de coût / écart d'activité ; part fixe = coût − variable × activité.");
 GUIDE.card('seuil-rentabilite', 'Formule du seuil de rentabilité ?', '**Charges fixes / taux de marge sur coûts variables.** Point mort = seuil / CA annuel × 12 mois.');
 GUIDE.card('imputation-rationnelle', "Que mesure le coefficient d'imputation rationnelle ?", 'Activité réelle / activité normale. Les charges fixes non imputées forment un **mali de sous-activité**, hors du coût des produits.');
@@ -3414,7 +3436,6 @@ GUIDE.quiz('isoc-base', "Pour calculer l'ISOC, on part…", 'du résultat compta
 GUIDE.quiz('depenses-non-admises', 'Laquelle est une dépense non admise ?', 'Une amende', ['Un salaire', 'Un loyer professionnel', "Une prime d'assurance de l'entreprise"], 'Amendes et pénalités ne sont pas déductibles.');
 GUIDE.quiz('versements-anticipes', 'À quoi servent les versements anticipés ?', "Éviter une majoration d'impôt", ['Payer la TVA', 'Rembourser un emprunt', 'Constituer une réserve'], "Quatre paiements trimestriels d'ISOC.");
 GUIDE.quiz('analytique-principes', 'Une charge supplétive est…', 'non comptabilisée mais économiquement réelle', ['une charge exceptionnelle', 'une charge financière', 'une charge fiscale'], "Exemple : rémunération de l'exploitant.");
-GUIDE.quiz('wilson', 'Le modèle de Wilson cherche à minimiser…', 'coût de passation + coût de possession', ["le prix d'achat", 'le nombre de fournisseurs', 'la TVA'], 'Q* équilibre les deux coûts.');
 GUIDE.quiz('seuil-rentabilite', 'Seuil de rentabilité = ?', 'charges fixes / taux de marge sur coûts variables', ['charges variables / CA', 'charges fixes × taux de marge', 'CA − charges fixes'], 'CA 500 000, taux 40 %, fixes 120 000 : seuil 300 000.');
 GUIDE.quiz('imputation-rationnelle', "Activité réelle 8 000 h, normale 10 000 h : coefficient d'imputation ?", '0,8', ['1,25', '0,2', '1'], '8 000 / 10 000. Le reste est un mali de sous-activité.');
 GUIDE.quiz('cout-variable-marges', 'Accepter une commande à un prix supérieur au coût variable est rentable si…', 'la capacité est libre', ['le prix est inférieur au coût complet', "elle n'a pas de TVA", 'elle est payée comptant'], 'On couvre le coût variable et une part des charges fixes.');
@@ -3450,7 +3471,6 @@ GUIDE.ex('stocks-methodes', 'Trois méthodes', 'Stock initial 200 unités à 5. 
 GUIDE.ex('provisions', 'Provision pour litige', "Litige probable : 12 000 estimés à la clôture. L'année suivante, il est réglé pour 9 000. Passe les écritures.", "~~~\nClôture :\n6350 Dotations aux provisions      12 000,00\n   à 164 Provisions pour autres risques        12 000,00\nRèglement (charge réelle) :\n6xx Charge du litige                9 000,00\n   à 550 Banque                                  9 000,00\nReprise :\n164 Provisions                     12 000,00\n   à 7350 Reprises de provisions              12 000,00\n~~~\nEffet net l'année du règlement : +3 000 (la provision était trop élevée).");
 GUIDE.ex('affectation-resultat', "Affecter le résultat d'une SA", "SA, capital 200 000, réserve légale actuelle 18 000. Bénéfice 80 000, résultat reporté 5 000, dividende décidé 40 000. Calcule l'affectation.", 'Résultat à affecter : 85 000.\nRéserve légale : 5 % × 80 000 = 4 000, mais plafond 10 % × 200 000 − 18 000 = **2 000**.\n| Affectation | Montant |\n|---|---|\n| Réserve légale | 2 000 |\n| Dividende | 40 000 |\n| Bénéfice à reporter | 43 000 |\n| **Total** | **85 000** |');
 GUIDE.ex('seuil-rentabilite', 'Seuil de rentabilité', 'CA 800 000 ; charges variables 480 000 ; charges fixes 192 000. Calcule la marge, le seuil, le point mort, la marge de sécurité et le résultat.', 'MCV : 320 000 (40 %). Seuil : 192 000 / 0,40 = **480 000**. Point mort : 480 / 800 × 12 = **7,2 mois**. Marge de sécurité : 320 000. Résultat : 320 000 − 192 000 = **128 000**.');
-GUIDE.ex('wilson', 'Quantité économique', "Demande annuelle 20 000 unités ; coût d'une commande 80 ; coût de possession 4 par unité et par an. Calcule Q* et le nombre de commandes.", 'Q* = racine de (2 × 20 000 × 80 / 4) = racine de 800 000 ≈ **894 unités**. Commandes : 20 000 / 894 ≈ **22,4 par an**.');
 GUIDE.ex('frn-bfr-tn', 'FRN, BFR, TN', "Capitaux permanents 700 000 ; immobilisés 550 000 ; stocks 120 000 ; créances 150 000 ; dettes d'exploitation CT 160 000 ; disponibilités 40 000. Calcule FRN, BFR, TN.", 'FRN = 700 000 − 550 000 = **150 000**. BFR = 120 000 + 150 000 − 160 000 = **110 000**. TN = 150 000 − 110 000 = **40 000** (= les disponibilités).');
 GUIDE.ex('levier-financier', 'Effet de levier', "Investissement de 500 financé à parts égales par fonds propres et dettes (D/CP = 1). ROA 12 %, taux d'intérêt 6 %. Calcule la ROE avant impôt.", 'Formule : ROE = 12 % + (12 % − 6 %) × 1 = **18 %**. Contrôle : résultat 60 − 15 = 45 ; fonds propres 250 ; 45 / 250 = 18 %.');
 GUIDE.ex('rapprochement-bancaire', 'Expliquer un écart', "Solde banque : 9 800 ; solde comptable : 9 450. Après analyse : encaissement client +500 non enregistré, frais bancaires −40 non enregistrés, paiement fournisseur −110 non enregistré. L'écart est-il expliqué ? Quelles écritures ?", '9 450 + 500 − 40 − 110 = **9 800** ✓ (écart de 350 expliqué).\n~~~\n550 Banque                           500,00\n   à 400 Clients                                 500,00\n6xx Frais bancaires                   40,00\n   à 550 Banque                                   40,00\n440 Fournisseurs                     110,00\n   à 550 Banque                                  110,00\n~~~');
@@ -3833,20 +3853,6 @@ GUIDE.ex('rapprochement-bancaire', 'Expliquer un écart', "Solde banque : 9 800 
     });
   });
 
-  tool('wilson', 'Quantité économique (Wilson)', 'Taille de commande qui minimise passation + possession.', function (box) {
-    box.innerHTML = '<div class="form">' + field('w1', 'Demande annuelle', 12000, '1', 'unités') + field('w2', 'Coût de passation d\'une commande', 150, '0.01', '€') + field('w3', 'Prix d\'achat unitaire', 25, '0.01', '€') + field('w4', 'Taux de possession annuel', 20, '0.1', '%') + '</div><div id="o"></div>';
-    wire(['w1', 'w2', 'w3', 'w4'], function () {
-      var D = num('w1'), c = num('w2'), p = num('w3'), tp = num('w4') / 100, h = p * tp;
-      if (D <= 0 || c <= 0 || h <= 0) { document.getElementById('o').innerHTML = ''; return; }
-      var q = Math.sqrt(2 * D * c / h), n = D / q;
-      function cost(Q) { return D / Q * c + Q / 2 * h; }
-      var rows = [Math.round(q / 2), Math.round(q), Math.round(q * 2)].map(function (Q) { return '<tr><td class="r">' + fmt(Q, 0) + '</td><td class="r">' + fmt(D / Q * c) + '</td><td class="r">' + fmt(Q / 2 * h) + '</td><td class="r">' + fmt(cost(Q)) + '</td></tr>'; }).join('');
-      document.getElementById('o').innerHTML = res([['Quantité économique Q*', fmt(q, 0) + ' unités', 1], ['Commandes par an', fmt(n, 1)], ['Intervalle entre commandes', fmt(365 / n, 0) + ' jours'], ['Coût total minimal', eur(cost(q)), 1]]) +
-        '<div class="tblwrap"><table><thead><tr><th>Quantité commandée</th><th>Passation</th><th>Possession</th><th>Total</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-        '<p class="small">Q* = √(2 × D × coût de passation / coût de possession unitaire). Au point Q*, passation et possession s\'égalisent.</p>';
-    });
-  });
-
   function viewTools(id) {
     I().setTitle('Outils');
     var tl = null; TOOLS.forEach(function (x) { if (x.id === id) tl = x; });
@@ -3984,7 +3990,7 @@ GUIDE.ex('rapprochement-bancaire', 'Expliquer un écart', "Solde banque : 9 800 
   G.homeExtra = function () {
     var h = prevHome ? prevHome() : '';
     return h.replace(/<\/div>\s*$/, I().tile('#/quiz', G.ico('quiz'), 'Quiz', 'QCM avec explication, par module ou sur tout le guide.', G.quizzes.length + ' questions', 0, 2) +
-      I().tile('#/outils', G.ico('tool'), 'Outils de calcul', 'TVA, amortissement, emprunt, seuil de rentabilité, FRN/BFR, Wilson.', TOOLS.length + ' outils', 0, 3) +
+      I().tile('#/outils', G.ico('tool'), 'Outils de calcul', 'TVA, amortissement, emprunt, seuil de rentabilité, FRN/BFR.', TOOLS.length + ' outils', 0, 3) +
       I().tile('#/video', G.ico('vid'), 'Vidéo : la compta en 1h30', 'Cours complet pour débutants, avec renvoi vers les fiches.', 'YouTube', 0, 5) +
       I().tile('#/comptes', G.ico('acc'), 'Explorateur de comptes', 'Cherche un compte par numéro ou par mot, avec son sens normal.', ACC.length + ' comptes', 0, 4) + '</div>');
   };
