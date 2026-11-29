@@ -1,0 +1,26 @@
+GUIDE DU COMPTABLE : INSTALLER L'APPLICATION SUR TON TÉLÉPHONE
+
+Contenu du dossier : index.html (le guide), sw.js (mode hors ligne), manifest.webmanifest et icons/ (icône de l'appli).
+Garde tous ces fichiers ensemble, sans les renommer.
+
+OPTION A : GitHub Pages (gratuit)
+1. Crée un compte sur github.com.
+2. Bouton « New » : nom du dépôt « guide-comptable », visibilité Public, puis « Create repository ».
+3. Sur la page du dépôt : « uploading an existing file ». Glisse TOUT le contenu du dossier (y compris le dossier icons et le fichier .nojekyll si ton système le montre), puis « Commit changes ».
+   Astuce : si le dossier icons ne passe pas, crée-le en tapant « icons/ » devant le nom d'un fichier dans « Add file > Create new file », ou utilise GitHub Desktop.
+4. Onglet Settings > Pages > « Deploy from a branch » > branche main, dossier / (root) > Save.
+5. Après 1 à 2 minutes, ton guide est en ligne à l'adresse : https://TON-PSEUDO.github.io/guide-comptable/
+
+OPTION B : Netlify Drop (plus simple, sans compte Git)
+1. Va sur app.netlify.com/drop et glisse le dossier entier.
+2. Tu reçois une adresse en netlify.app (garde-la pour toi : elle n'est pas listée, mais elle reste accessible à qui l'a).
+
+INSTALLER SUR LE TÉLÉPHONE
+- Android (Chrome) : ouvre l'adresse, menu ⋮ > « Installer l'application » (ou « Ajouter à l'écran d'accueil »).
+- iPhone (Safari) : ouvre l'adresse, bouton Partager > « Sur l'écran d'accueil ».
+Ensuite le guide s'ouvre comme une application et fonctionne sans réseau (ouvre-le une fois avec du réseau pour charger les fichiers).
+
+À SAVOIR
+- Ta progression (« vue », « à revoir », cartes de révision) est enregistrée dans le navigateur de chaque appareil : le téléphone et l'ordinateur ne se synchronisent pas.
+- Sur GitHub Pages avec un dépôt public, le guide est accessible à toute personne qui connaît l'adresse. Il ne contient aucune donnée personnelle, mais ce sont tes résumés de cours.
+- Pour mettre à jour le guide : remplace les fichiers dans le dépôt (ou redonne-les moi). Le téléphone prend la nouvelle version à l'ouverture suivante, avec réseau.
