@@ -1,7 +1,7 @@
 {
- "name": "Guide du comptable",
- "short_name": "Compta",
- "description": "Guide de comptabilité belge : théorie, métier, révision.",
+ "name": "Kexia",
+ "short_name": "Kexia",
+ "description": "Vos notions comptables, toujours à portée de main.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
