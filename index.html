@@ -206,6 +206,46 @@ article.pr h2 { font: 800 1.5rem var(--font-display); margin: 0 0 8px; }
   details.sol, details.ex { display: none; }
 }
 
+/* v3 */
+.lvl { margin: 18px 0 0; background: var(--paper-2); border-radius: 14px; padding: 14px 18px 10px; border: 1.5px solid var(--rule-soft); }
+.lvl-top { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
+.lvl-n { font: 800 1.15rem var(--font-display); color: var(--hl); }
+.lvl-name { font: 600 1rem var(--font-display); }
+.lvl-st { margin-left: auto; font: 600 .9rem var(--font-display); color: var(--green); }
+.lvl-bar { height: 9px; background: var(--rule-soft); border-radius: 9px; margin: 9px 0 6px; overflow: hidden; }
+.lvl-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--red), var(--hl)); border-radius: 9px; }
+.lvl-hint { color: var(--ink-soft); margin: 0; }
+.opts { display: grid; gap: 10px; margin-top: 16px; }
+.opt { text-align: left; border: 1.5px solid var(--rule); background: var(--paper-2); color: var(--ink); border-radius: 12px; padding: 12px 14px; font: 500 1rem/1.35 var(--font-body); cursor: pointer; }
+.opt:hover:not([disabled]) { border-color: var(--red); background: #33232a; }
+.opt[disabled] { cursor: default; opacity: .75; }
+.opt.good { border-color: var(--green); background: #1f3a30; opacity: 1; }
+.opt.bad { border-color: var(--red); background: #4a1d24; opacity: 1; }
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.fld { display: flex; flex-direction: column; gap: 5px; font: 600 .85rem var(--font-display); position: relative; }
+.fld input, .fld select, .accq { padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--rule); background: var(--sheet); color: var(--ink); font: 500 1rem var(--font-num); width: 100%; }
+.fld select { font-family: var(--font-display); }
+.fld em { position: absolute; right: 12px; bottom: 11px; font-style: normal; color: var(--ink-soft); font-size: .8rem; pointer-events: none; }
+.fld input:focus, .fld select:focus, .accq:focus { outline: 2px solid var(--hl); outline-offset: 1px; }
+.res { margin: 8px 0 14px; padding: 0; }
+.res > div { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; }
+.res dt { font: 500 .98rem var(--font-body); }
+.res dd { margin: 0; font: 600 .98rem var(--font-num); text-align: right; }
+.res .dots { flex: 1; border-bottom: 2px dotted var(--rule); transform: translateY(-4px); min-width: 12px; }
+.res .strong dt, .res .strong dd { font-weight: 800; color: var(--hl); }
+.fig { margin: 18px 0; padding: 12px; background: var(--paper-2); border-radius: 12px; border: 1px solid var(--rule-soft); }
+.fig svg { display: block; }
+.acc { width: 100%; }
+.acc td { padding: 9px 10px; vertical-align: top; }
+.acc .num { font: 700 .95rem var(--font-num); color: var(--hl); white-space: nowrap; width: 1%; }
+.acc .sens { font: 700 .82rem var(--font-display); white-space: nowrap; text-align: right; }
+.acc .sD { color: #6ea8ff; } .acc .sC { color: var(--red-text); } .acc .sDC { color: var(--green); }
+.accq { margin: 6px 0 4px; font-family: var(--font-display); }
+#tb table { width: 100%; } #tb td.r, #tb th { padding: 6px 10px; }
+.vid { position: relative; aspect-ratio: 16 / 9; margin: 16px 0; border-radius: 12px; overflow: hidden; background: #000; border: 1px solid var(--rule); }
+.vid iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.acts a.btn { text-decoration: none; display: inline-block; }
+
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#28282e"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Compta"></head>
 <body>
@@ -233,6 +273,8 @@ GUIDE.add = function (f) {
 };
 GUIDE.term = function (t, d, see) { GUIDE.gloss.push({ t: t, d: d, see: see || [] }); };
 GUIDE.routes = []; GUIDE.cards = []; GUIDE.exs = []; GUIDE.sideLinks = [];
+GUIDE.quizzes = []; GUIDE.figs = {};
+GUIDE.quiz = function (fid, q, good, bad, why) { GUIDE.quizzes.push({ f: fid, q: q, good: good, bad: bad, why: why }); };
 GUIDE.card = function (fid, q, a) { var n = GUIDE.cards.filter(function (c) { return c.f === fid; }).length; GUIDE.cards.push({ id: fid + ':' + n, f: fid, q: q, a: a }); };
 GUIDE.ex = function (fid, t, e, sol) { var n = GUIDE.exs.filter(function (c) { return c.f === fid; }).length; GUIDE.exs.push({ id: fid + ':' + n, f: fid, t: t, e: e, sol: sol }); };
 
@@ -284,6 +326,8 @@ GUIDE.ex = function (fid, t, e, sol) { var n = GUIDE.exs.filter(function (c) { r
         while (i < lines.length && /^>!? /.test(lines[i]) && (/^>! /.test(lines[i]) === dated)) { buf.push(lines[i].replace(/^>!? /, '')); i++; }
         out.push('<div class="' + (dated ? 'dated' : 'note') + '"><p>' + inline(buf.join(' ')) + '</p></div>'); continue;
       }
+      var fg = ln.match(/^@fig (\w+)\s*$/);
+      if (fg) { out.push('<figure class="fig">' + (G.figs[fg[1]] ? G.figs[fg[1]]() : '') + '</figure>'); i++; continue; }
       if (/^\|/.test(ln)) {             /* tableau */
         var rows = [];
         while (i < lines.length && /^\|/.test(lines[i])) { rows.push(lines[i]); i++; }
@@ -317,7 +361,7 @@ GUIDE.ex = function (fid, t, e, sol) { var n = GUIDE.exs.filter(function (c) { r
     }
     return out.join('\n');
   }
-  function plain(src) { return String(src).replace(/~~~/g, ' ').replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, function (_, a, b) { return b || (G.byId[a] ? G.byId[a].t : a); }).replace(/[#>|*`!-]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function plain(src) { return String(src).replace(/^@fig .*$/gm, ' ').replace(/~~~/g, ' ').replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, function (_, a, b) { return b || (G.byId[a] ? G.byId[a].t : a); }).replace(/[#>|*`!-]/g, ' ').replace(/\s+/g, ' ').trim(); }
 
   /* ---------- index de recherche ---------- */
   function buildIndex() {
@@ -438,7 +482,7 @@ GUIDE.ex = function (fid, t, e, sol) { var n = GUIDE.exs.filter(function (c) { r
       (prev ? '<a class="prev" href="#/f/' + prev.id + '"><small>Précédente</small>' + esc(prev.t) + '</a>' : '<span></span>') +
       (next ? '<a class="next" href="#/f/' + next.id + '"><small>Suivante</small>' + esc(next.t) + '</a>' : '<span></span>') + '</nav></article>';
     store.set('gc.last', f.id); if (G.ficheBind) G.ficheBind(f);
-    $('#bSeen').onclick = function () { if (seen[f.id]) delete seen[f.id]; else seen[f.id] = 1; store.set('gc.seen', seen); this.setAttribute('aria-pressed', !!seen[f.id]); this.textContent = seen[f.id] ? '✓ Vue' : 'Marquer comme vue'; buildSide(); };
+    $('#bSeen').onclick = function () { if (seen[f.id]) delete seen[f.id]; else { seen[f.id] = 1; if (G.onSeen) G.onSeen(f.id); } store.set('gc.seen', seen); this.setAttribute('aria-pressed', !!seen[f.id]); this.textContent = seen[f.id] ? '✓ Vue' : 'Marquer comme vue'; buildSide(); };
     $('#bFav').onclick = function () { if (fav[f.id]) delete fav[f.id]; else fav[f.id] = 1; store.set('gc.fav', fav); this.setAttribute('aria-pressed', !!fav[f.id]); this.textContent = fav[f.id] ? '★ À revoir' : '☆ À revoir'; };
   }
 
@@ -551,7 +595,10 @@ GUIDE.add({ id: 'patrimoine-bilan', mod: 'a1', t: 'Le patrimoine et le bilan',
   s: 'Une photo de ce que possède l\'entreprise (actif) et de la façon dont c\'est financé (passif).',
   k: ['bilan', 'actif', 'passif', 'patrimoine', 'situation patrimoniale', 'capitaux propres', 'dettes', 'équation'],
   rel: ['partie-double', 'bilans-successifs', 'pcmn-structure'],
-  b: String.raw`## L'idée
+  b: String.raw`
+@fig bilan
+
+## L'idée
 Le **patrimoine** d'une entreprise, ce sont ses biens, ses créances et ses dettes. Le **bilan** en est la photo à une date précise (souvent le 31/12). Il a deux côtés qui sont toujours égaux :
 
 - **Actif** : ce que l'entreprise possède et ce qu'on lui doit (les emplois).
@@ -967,7 +1014,10 @@ GUIDE.add({ id: 'seuil-rentabilite', mod: 'a10', t: 'Le seuil de rentabilité',
   s: 'Le chiffre d\'affaires à partir duquel l\'entreprise ne perd plus : charges fixes ÷ taux de marge sur coûts variables.',
   k: ['seuil de rentabilité', 'point mort', 'marge sur coûts variables', 'taux de marge', 'marge de sécurité', 'levier opérationnel', 'break-even'],
   rel: ['comportement-charges', 'cout-variable-marges'],
-  b: String.raw`## Formules
+  b: String.raw`
+@fig seuil
+
+## Formules
 - Marge sur coûts variables (MCV) = chiffre d'affaires − charges variables.
 - Taux de MCV = MCV / chiffre d'affaires.
 - **Seuil de rentabilité** = charges fixes / taux de MCV.
@@ -1683,7 +1733,10 @@ GUIDE.add({ id: 'tva-mecanisme', mod: 'a4', t: 'Le mécanisme de la TVA',
   s: 'Taxe sur la valeur ajoutée : l\'entreprise collecte pour l\'État et déduit celle qu\'elle a payée.',
   k: ['tva', 'taxe sur la valeur ajoutée', 'assujetti', 'tva due', 'tva déductible', 'neutralité', 'valeur ajoutée', 'taux', '21', '12', '6', '0'],
   rel: ['tva-grilles', 'tva-declaration', 'tva-regimes-speciaux', 'facture-mentions'],
-  b: String.raw`## L'idée
+  b: String.raw`
+@fig chaineTva
+
+## L'idée
 La TVA est un **impôt sur la consommation** payé finalement par le consommateur. L'entreprise n'en supporte pas le coût : elle **collecte** la TVA sur ses ventes (TVA due) et **déduit** celle payée sur ses achats (TVA déductible). Elle verse la différence à l'État.
 
 >  La TVA n'est ni une charge ni un produit pour l'entreprise assujettie (sauf la TVA non déductible). C'est une créance ou une dette envers l'État.
@@ -1934,7 +1987,10 @@ GUIDE.add({ id: 'amortissement-degressif', mod: 'a5', t: 'L\'amortissement dégr
   s: 'Annuités décroissantes : taux double du linéaire (max 40 %) appliqué à la valeur nette, puis retour au linéaire.',
   k: ['dégressif', 'amortissement dégressif', 'taux double', '40 %', 'retour au linéaire', 'softy', 'valeur nette comptable'],
   rel: ['amortissement-lineaire', 'cession-immo'],
-  b: String.raw`## Principe
+  b: String.raw`
+@fig amort
+
+## Principe
 Le taux dégressif est **deux fois le taux linéaire**, plafonné à **40 %** pour la première année. Il s'applique chaque année à la **valeur nette comptable** restante. Les dotations diminuent. Dès que l'annuité linéaire sur la valeur restante devient plus élevée, on **repasse au linéaire**.
 
 ## Exemple : 12 000, 5 ans (linéaire 20 %, dégressif 40 %)
@@ -2071,7 +2127,10 @@ GUIDE.add({ id: 'chronologie-cloture', mod: 'a6', t: 'La clôture de l\'exercice
   s: 'L\'ordre des travaux de fin d\'année, de la balance provisoire à la balance définitive.',
   k: ['clôture', 'fin d\'exercice', 'inventaire', 'travaux de fin d\'année', 'balance provisoire', 'balance définitive', 'checklist', 'écritures de clôture'],
   rel: ['balance-verification', 'regularisations', 'stocks-cloture', 'amortissement-lineaire', 'reductions-de-valeur', 'provisions', 'affectation-resultat', 'cloture-mensuelle-annuelle'],
-  b: String.raw`## Pourquoi une clôture
+  b: String.raw`
+@fig cloture
+
+## Pourquoi une clôture
 Les opérations de l'année ont été enregistrées au fil de l'eau. À la fin, il faut s'assurer que les comptes reflètent la **réalité économique** de l'exercice : c'est l'inventaire et les écritures de régularisation.
 
 ## Les étapes dans l'ordre
@@ -3278,6 +3337,75 @@ GUIDE.card('bilan-financier', 'Que mesure le cash-flow simplifié ?', 'Résultat
 GUIDE.card('lettrage', 'À quoi sert le lettrage ?', 'Associer facture et paiement sur un compte de tiers pour connaître ce qui reste ouvert (balance âgée).');
 GUIDE.card('rapprochement-bancaire', "Quelles sont les causes classiques d'un écart de rapprochement bancaire ?", 'Opérations en banque non encore enregistrées (frais, encaissements), opérations enregistrées mais pas encore passées en banque, erreurs ou doublons.');
 
+/* Banque de QCM. */
+GUIDE.quiz('patrimoine-bilan', 'Quelle égalité est toujours vraie au bilan ?', 'Actif = Capitaux propres + Dettes', ['Actif = Capitaux propres − Dettes', 'Actif = Dettes − Produits', 'Passif = Actif + Résultat'], "Le passif regroupe les capitaux propres et les dettes ; il égale toujours l'actif.");
+GUIDE.quiz('partie-double', 'Un achat de marchandises à crédit avec TVA : quel compte est au crédit ?', '440 Fournisseurs', ['4110 TVA à récupérer', '604 Achats de marchandises', '550 Banque'], 'La dette envers le fournisseur (TTC) est créditée ; achats et TVA sont débités.');
+GUIDE.quiz('partie-double', 'La TVA déductible sur un achat est inscrite…', 'au débit du compte 4110', ['au crédit du compte 4110', 'au débit du compte 604', 'au crédit du compte 4510'], "C'est une créance sur l'État : un actif, donc au débit.");
+GUIDE.quiz('partie-double', "Une charge augmente. Elle s'inscrit…", 'au débit', ['au crédit', 'au débit ou au crédit selon le mois', "elle n'est pas inscrite avant le paiement"], 'Une charge réduit le résultat, donc les capitaux propres : on la débite.');
+GUIDE.quiz('journaux-grand-livre', 'Quel compte sert de pont entre la banque et la caisse ?', '580 Virements internes', ["499 Compte d'attente", '4519 Compte courant Adm. TVA', '550 Banque'], 'Il évite le double enregistrement et doit être soldé.');
+GUIDE.quiz('compte-resultats', "Quel code correspond au résultat de l'exercice après impôts ?", '9904', ['9901', '9902', '9906'], "9901 exploitation, 9904 résultat de l'exercice ; 9905 et 9906 sont à affecter.");
+GUIDE.quiz('balance-verification', 'Quelle erreur une balance équilibrée ne détecte PAS ?', 'Une écriture entièrement omise', ['Un débit supérieur au crédit', 'Un total de classe 6 négatif', "Un montant saisi d'un seul côté"], 'Si débit et crédit manquent ensemble, la balance reste équilibrée.');
+GUIDE.quiz('balance-verification', 'Un écart de balance divisible par 9 évoque…', 'une inversion de chiffres', ['un oubli de TVA', "une erreur d'amortissement", 'un doublon de facture'], 'Intervertir deux chiffres crée un écart multiple de 9.');
+GUIDE.quiz('ouverture-cloture', "À l'ouverture d'un exercice, quels comptes sont repris ?", 'Les comptes de bilan (classes 1 à 5)', ['Tous les comptes', 'Les comptes de gestion (6 et 7)', 'Seulement la classe 4'], 'Charges et produits repartent à zéro.');
+GUIDE.quiz('principes-comptables', 'Le principe de prudence impose de…', "acter une perte probable dès qu'elle est connue", ['ne jamais acter de bénéfice', 'provisionner un maximum de risques', 'évaluer les actifs à leur valeur de vente'], "On anticipe les pertes probables, on n'anticipe pas les gains.");
+GUIDE.quiz('pcmn-structure', 'Que contient la classe 4 du PCMN ?', 'Créances et dettes à un an au plus', ['Les stocks', 'La trésorerie', 'Les charges'], 'La classe 3 contient les stocks, la 5 la trésorerie, la 6 les charges.');
+GUIDE.quiz('pcmn-structure', 'Quelle classe contient les produits ?', '7', ['6', '5', '9'], 'Classe 6 charges, classe 7 produits.');
+GUIDE.quiz('pcmn-6-chiffres', 'Dans la méthode du cours, 451054 correspond à…', '4510 TVA à payer, grille 54', ['4510 54 % de TVA', '451 compte 054', '4510 TVA, année 2054'], 'Les deux derniers chiffres désignent la grille de la déclaration TVA.');
+GUIDE.quiz('pcmn-classe-4', 'Quel compte reçoit les dettes de précompte professionnel ?', '4530', ['4540', '4550', '4560'], '4540 ONSS, 4550 rémunérations nettes, 4560 pécule de vacances.');
+GUIDE.quiz('documents-commerciaux', 'Un client renvoie une partie de la marchandise : quel document émettre ?', 'Une note de crédit', ['Une note de débit', 'Une nouvelle facture identique', 'Rien, on corrige la facture à la main'], 'On ne modifie jamais une facture émise : on émet une note de crédit.');
+GUIDE.quiz('facture-mentions', 'Depuis le 1er janvier 2026, les factures entre assujettis belges doivent en principe être…', 'électroniques et structurées (Peppol)', ['envoyées par courrier recommandé', 'émises uniquement en PDF', 'remplacées par des tickets de caisse'], "Le simple PDF n'est plus considéré comme une facture électronique valable. À vérifier selon les exceptions.");
+GUIDE.quiz('rrr-escompte', 'Une remise accordée sur la facture réduit…', 'la base de TVA', ['uniquement le montant de TVA', 'la valeur du stock', 'rien du tout comptablement'], "Elle diminue directement le prix, donc la base d'imposition.");
+GUIDE.quiz('effets-commerce', "Escompter un effet de commerce, c'est…", "le céder à la banque avant l'échéance", ["l'encaisser à l'échéance", 'le transmettre à un fournisseur', "l'annuler"], "La banque avance le montant moins des frais d'escompte.");
+GUIDE.quiz('creances-douteuses', 'Quelle écriture constate une réduction de valeur sur créance ?', '6340 / 409', ['6470 / 407', '7340 / 409', '407 / 400'], 'On débite la charge 6340 et on crédite le compte de réduction 409.');
+GUIDE.quiz('creances-douteuses', 'Quel compte reçoit les clients douteux ?', '407', ['409', '400', '401'], 'Le reclassement se fait de 400 vers 407.');
+GUIDE.quiz('salaires', "Le coût employeur d'un salarié est égal à…", 'brut + cotisations patronales', ['net + précompte', 'brut − ONSS', 'net + ONSS travailleur'], "Les cotisations patronales s'ajoutent au brut.");
+GUIDE.quiz('salaires', 'Quel compte de charge reçoit les cotisations patronales ?', '621', ['620', '4540', '623'], '620 rémunérations, 621 cotisations patronales de sécurité sociale.');
+GUIDE.quiz('emprunts-long-terme', "Dans le paiement d'une annuité, qu'est-ce qui est une charge ?", 'Les intérêts seulement', ["Toute l'annuité", 'Le capital seulement', "Rien, c'est un financement"], 'Le capital remboursé diminue la dette.');
+GUIDE.quiz('acomptes', 'Un acompte reçu est comptabilisé…', 'en dette (compte 46)', ['en produit (compte 70)', 'en capitaux propres', 'en créance (compte 400)'], "Aucune livraison n'a eu lieu : c'est une dette envers le client.");
+GUIDE.quiz('tva-mecanisme', 'Pour une entreprise assujettie, la TVA est en principe…', "une créance ou une dette envers l'État", ['une charge', 'un produit', 'un capital'], "Sauf TVA non déductible, qui s'ajoute à la charge.");
+GUIDE.quiz('tva-grilles', 'Quelle grille contient la TVA déductible ?', '59', ['54', '71', '64'], '54 TVA due, 59 déductible, 71 total dû, 64 notes de crédit émises.');
+GUIDE.quiz('tva-grilles', 'Quelle grille reçoit la base des opérations à 21 % ?', '03', ['01', '02', '54'], '01 pour 6 %, 02 pour 12 %, 03 pour 21 % ; la 54 reçoit la taxe.');
+GUIDE.quiz('tva-declaration', 'TVA due 2 655, déductible 2 205 : quel résultat ?', '450 à payer', ['450 à récupérer', '4 860 à payer', '2 205 à payer'], "2 655 − 2 205 = 450 : solde dû à l'État.");
+GUIDE.quiz('tva-regimes-speciaux', 'En autoliquidation (cocontractant), le client…', 'déclare la TVA due et la déduit en même temps', ['ne déclare rien', 'paie la TVA au fournisseur', 'récupère la TVA un an plus tard'], "L'opération est neutre : grilles 56 et 59.");
+GUIDE.quiz('immo-typologie', "La valeur d'acquisition d'une machine comprend…", 'prix, transport, installation (hors TVA récupérable)', ['le prix seulement', 'le prix et la TVA récupérable', 'le prix et les amortissements futurs'], 'Les frais nécessaires à la mise en service sont immobilisés.');
+GUIDE.quiz('amortissement-lineaire', "Bien de 12 000, 5 ans, sans valeur résiduelle : l'annuité linéaire est…", '2 400', ['1 200', '3 000', '4 800'], '12 000 / 5 = 2 400.');
+GUIDE.quiz('amortissement-lineaire', 'Achat le 1er juillet, annuité 2 400 : première dotation ?', '1 200', ['2 400', '600', '200'], '6 mois sur 12 : 2 400 × 6/12.');
+GUIDE.quiz('amortissement-degressif', 'Le taux dégressif est…', 'deux fois le taux linéaire, plafonné à 40 %', ['la moitié du taux linéaire', 'égal au taux linéaire', 'fixé librement'], "Il s'applique à la valeur nette comptable de chaque année.");
+GUIDE.quiz('cession-immo', 'Valeur nette 4 320, vente à 5 000 HTVA : le résultat est…', 'une plus-value de 680', ['une moins-value de 680', 'une plus-value de 5 000', 'aucun résultat'], '5 000 − 4 320 = 680.');
+GUIDE.quiz('location-financement', 'Un leasing financier inscrit chez le preneur…', 'un actif (25) et une dette (172)', ['seulement un loyer en charge', 'uniquement un engagement hors bilan', 'un produit financier'], 'Le bien et la dette apparaissent au bilan.');
+GUIDE.quiz('subsides-capital', 'Un subside en capital est repris en produit…', "au rythme de l'amortissement du bien", ['en une seule fois à la réception', "à la fin de l'emprunt", 'jamais'], 'Le produit suit la consommation du bien financé.');
+GUIDE.quiz('chronologie-cloture', 'Quelle étape vient en premier à la clôture ?', 'La balance provisoire', ["L'affectation du résultat", 'Le dépôt des comptes', "L'impôt"], "On contrôle d'abord l'équilibre et les comptes d'attente.");
+GUIDE.quiz('regularisations', "Loyer annuel payé d'avance, dont 9 mois concernent l'an prochain : quel compte ?", '4900 Charges à reporter', ['4920 Charges à imputer', '4930 Produits à reporter', '4910 Produits acquis'], "On reporte la part de la charge qui concerne l'exercice suivant.");
+GUIDE.quiz('regularisations', "À quoi sert l'extourne ?", 'Annuler la régularisation au 1er janvier', ['Corriger un doublon de facture', "Calculer l'impôt", 'Solder la TVA'], 'La charge ou le produit se retrouve dans le bon exercice.');
+GUIDE.quiz('stocks-cloture', 'Stock initial 15 000, achats 80 000, stock final 12 000 : coût des marchandises vendues ?', '83 000', ['77 000', '92 000', '80 000'], '80 000 + 15 000 − 12 000.');
+GUIDE.quiz('stocks-methodes', 'Quand les prix montent, quelle méthode donne le plus gros stock final ?', 'FIFO', ['LIFO', 'Aucune différence', 'Individualisation toujours'], 'Le stock restant est valorisé aux prix récents.');
+GUIDE.quiz('reductions-de-valeur', 'Quelle différence entre réduction de valeur et provision ?', 'La première corrige un actif, la seconde anticipe une charge future', ['Aucune', 'La première concerne les dettes', 'La seconde corrige un actif'], 'Réduction : un actif existant vaut moins ; provision : une charge probable.');
+GUIDE.quiz('provisions', "Quelle condition n'est PAS requise pour une provision ?", 'Que la dépense soit déjà payée', ["Une obligation née d'un événement passé", 'Une sortie de ressources probable', 'Un montant estimable'], 'Une provision porte sur une charge future.');
+GUIDE.quiz('formes-juridiques', 'Dans une SNC, la responsabilité des associés est…', 'illimitée et solidaire', ['limitée aux apports', 'limitée au capital minimum', 'nulle'], "C'est la caractéristique des sociétés de personnes.");
+GUIDE.quiz('capital-apports', 'Dans une SRL, un apport disponible va en…', '110', ['100', '130', '14'], '110 apport disponible, 111 indisponible.');
+GUIDE.quiz('reserves', "La réserve légale d'une SA est alimentée jusqu'à…", '10 % du capital', ['5 % du bénéfice cumulé', '100 % du capital', '20 % du capital'], "On y verse 5 % du bénéfice annuel jusqu'à ce plafond.");
+GUIDE.quiz('affectation-resultat', 'Le résultat à affecter (9905) est…', "résultat de l'exercice + résultat reporté N−1", ["résultat de l'exercice seul", 'résultat avant impôts', 'dividendes + réserves'], "Le report de l'année précédente s'y ajoute.");
+GUIDE.quiz('augmentation-capital', 'Incorporer des réserves au capital…', 'ne change pas le total des capitaux propres', ['augmente la trésorerie', 'diminue le total du bilan', 'crée un produit'], 'Un poste de capitaux propres est remplacé par un autre.');
+GUIDE.quiz('liquidation', 'En liquidation, on évalue les actifs…', 'à leur valeur de réalisation', ['à leur coût historique', "au prix d'achat initial", 'à zéro'], "La continuité n'est plus applicable.");
+GUIDE.quiz('asbl-comptabilite', 'Dans une ASBL, que devient le résultat positif ?', 'Il est reporté, pas distribué', ['Il est distribué aux membres', 'Il est versé en dividendes', 'Il est supprimé'], 'But désintéressé : pas de dividende.');
+GUIDE.quiz('consolidation', 'Pourquoi éliminer les opérations internes au groupe ?', 'Pour ne pas compter deux fois', ["Pour réduire l'impôt", "Parce qu'elles sont illégales", 'Pour augmenter le résultat'], 'Le groupe est présenté comme une seule entité.');
+GUIDE.quiz('cadre-juridique', 'Les comptes annuels se composent de…', 'bilan, compte de résultats et annexe', ['bilan et balance', 'journal et grand livre', 'bilan et rapport de gestion seulement'], "L'annexe fait partie intégrante des comptes.");
+GUIDE.quiz('tailles-modeles', 'Une société est « petite » si elle ne dépasse pas plus de…', 'un des critères, sur deux exercices', ['deux critères sur un exercice', 'trois critères', 'aucun critère'], "Critères : ETP, chiffre d'affaires, total du bilan.");
+GUIDE.quiz('isoc-base', "Pour calculer l'ISOC, on part…", 'du résultat comptable, retraité des dépenses non admises', ["du chiffre d'affaires", 'du bénéfice avant amortissements', 'du résultat reporté'], 'Le résultat fiscal diffère du résultat comptable.');
+GUIDE.quiz('depenses-non-admises', 'Laquelle est une dépense non admise ?', 'Une amende', ['Un salaire', 'Un loyer professionnel', "Une prime d'assurance de l'entreprise"], 'Amendes et pénalités ne sont pas déductibles.');
+GUIDE.quiz('versements-anticipes', 'À quoi servent les versements anticipés ?', "Éviter une majoration d'impôt", ['Payer la TVA', 'Rembourser un emprunt', 'Constituer une réserve'], "Quatre paiements trimestriels d'ISOC.");
+GUIDE.quiz('analytique-principes', 'Une charge supplétive est…', 'non comptabilisée mais économiquement réelle', ['une charge exceptionnelle', 'une charge financière', 'une charge fiscale'], "Exemple : rémunération de l'exploitant.");
+GUIDE.quiz('wilson', 'Le modèle de Wilson cherche à minimiser…', 'coût de passation + coût de possession', ["le prix d'achat", 'le nombre de fournisseurs', 'la TVA'], 'Q* équilibre les deux coûts.');
+GUIDE.quiz('seuil-rentabilite', 'Seuil de rentabilité = ?', 'charges fixes / taux de marge sur coûts variables', ['charges variables / CA', 'charges fixes × taux de marge', 'CA − charges fixes'], 'CA 500 000, taux 40 %, fixes 120 000 : seuil 300 000.');
+GUIDE.quiz('imputation-rationnelle', "Activité réelle 8 000 h, normale 10 000 h : coefficient d'imputation ?", '0,8', ['1,25', '0,2', '1'], '8 000 / 10 000. Le reste est un mali de sous-activité.');
+GUIDE.quiz('cout-variable-marges', 'Accepter une commande à un prix supérieur au coût variable est rentable si…', 'la capacité est libre', ['le prix est inférieur au coût complet', "elle n'a pas de TVA", 'elle est payée comptant'], 'On couvre le coût variable et une part des charges fixes.');
+GUIDE.quiz('frn-bfr-tn', 'FRN = ?', 'capitaux permanents − actifs immobilisés', ['stocks + créances − dettes CT', 'disponibilités − dettes CT', 'actifs circulants + immobilisés'], "Le BFR est (stocks + créances) − dettes d'exploitation.");
+GUIDE.quiz('ratios', 'Liquidité générale = ?', 'actifs circulants / dettes à court terme', ['capitaux propres / total du passif', 'résultat net / capitaux propres', 'stocks / CA'], 'Elle mesure la capacité de payer les dettes à court terme.');
+GUIDE.quiz('levier-financier', "L'effet de levier est favorable quand…", "la rentabilité de l'actif dépasse le taux d'intérêt", ["le taux d'intérêt dépasse la rentabilité", 'les dettes sont nulles', 'le résultat est négatif'], 'ROE = ROA + (ROA − i) × D/CP.');
+GUIDE.quiz('lettrage', 'Que signifie lettrer une facture ?', "L'associer à son paiement", ['La numéroter', "L'archiver", 'La supprimer'], "Ce qui n'est pas lettré reste ouvert.");
+GUIDE.quiz('rapprochement-bancaire', 'Solde banque 9 800, comptable 9 450 : écart expliqué par +500, −40, −110 ?', 'Oui, 9 450 + 500 − 40 − 110 = 9 800', ['Non, il manque 200', 'Non, il manque 350', 'Oui, mais seulement si −40 devient +40'], "Chaque opération non enregistrée explique une part de l'écart.");
+GUIDE.quiz('tva-mensuelle-tache', 'Avant de déposer la déclaration TVA, on vérifie que…', 'toutes les factures du mois sont encodées', ['tous les clients ont payé', 'le bilan est approuvé', 'les stocks sont comptés'], 'Sinon, la déclaration est incomplète.');
+
 /* Exercices corrigés. */
 GUIDE.ex('partie-double', 'Achat à crédit', "Achat de marchandises : 2 000 HTVA, TVA 21 %, à payer à 30 jours. Passe l'écriture.", '~~~\n604 Achats de marchandises         2 000,00\n4110 TVA à récupérer                  420,00\n   à 440 Fournisseurs                          2 420,00\n~~~\nChecklist : charge au débit, TVA déductible au débit, dette au crédit. 2 420 = 2 420.');
 GUIDE.ex('partie-double', 'Vente encaissée par banque', 'Prestation de services : 800 HTVA, TVA 21 %, encaissée immédiatement sur le compte bancaire.', '~~~\n550 Banque                            968,00\n   à 704 Prestations de services               800,00\n   à 4510 TVA à payer                          168,00\n~~~');
@@ -3416,7 +3544,7 @@ GUIDE.ex('rapprochement-bancaire', 'Expliquer un écart', "Solde banque : 9 800 
     if (!state.shown) { document.getElementById('rShow').onclick = function () { state.shown = true; drawCard(); }; return; }
     function grade(ok) {
       var S = srs(), s = S[c.id] || { b: 1, d: 0 };
-      if (ok) { s.b = Math.min(5, s.b + 1); s.d = today() + INT[s.b]; state.ok++; }
+      if (ok) { if (G.onXp) G.onXp(5); s.b = Math.min(5, s.b + 1); s.d = today() + INT[s.b]; state.ok++; }
       else { s.b = 1; s.d = today(); state.ko++; if (state.queue.indexOf(c) === state.idx) state.queue.push(c); }
       S[c.id] = s; I().store.set('gc.srs', S);
       state.idx++; state.shown = false; drawCard();
@@ -3442,6 +3570,404 @@ GUIDE.ex('rapprochement-bancaire', 'Expliquer un écart', "Solde banque : 9 800 
     return '<section class="daily"><h2>Écriture du jour</h2><p class="when">' + I().esc(d) + (f ? ', à propos de « ' + I().esc(f.t) + ' »' : '') + '</p>' +
       '<div class="dt">' + I().esc(x.t) + '</div>' + I().renderBody(x.e) +
       '<details class="sol"><summary>Voir la correction</summary><div>' + I().renderBody(x.sol) + (f ? '<p class="small"><a href="#/f/' + f.id + '">Revoir la fiche</a></p>' : '') + '</div></details></section>';
+  };
+})();
+
+/* v3 : niveaux et XP, quiz QCM, calculateurs, explorateur de comptes, schémas. */
+(function () {
+  'use strict';
+  var G = GUIDE;
+  function I() { return window.GUIDE_internals; }
+  function esc(s) { return I().esc(s); }
+  function today() { return Math.floor(Date.now() / 864e5); }
+  function fmt(n, d) { if (!isFinite(n)) return '–'; return n.toLocaleString('fr-BE', { minimumFractionDigits: d === undefined ? 2 : d, maximumFractionDigits: d === undefined ? 2 : d }); }
+  function eur(n) { return fmt(n, 2) + ' €'; }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function head(title, lead) {
+    return '<div class="crumb"><a href="#/">Accueil</a> › S\'entraîner</div><h1 style="font-size:1.5rem;font-weight:600">' + title + '</h1>' + (lead ? '<p class="lead small" style="margin-top:6px">' + lead + '</p>' : '');
+  }
+
+  /* ---------- XP, niveaux, série ---------- */
+  var LEVELS = ['Stagiaire', 'Assistant comptable', 'Aide-comptable', 'Comptable débutant', 'Comptable', 'Comptable confirmé', 'Chef comptable', 'Responsable comptable', 'Contrôleur de gestion', 'Réviseur'];
+  function xpState() { var s = I().store.get('gc.xp', null); return s && s.days ? s : { xp: 0, days: {} }; }
+  function addXp(n) {
+    var s = xpState(); s.xp += n; s.days[today()] = 1; I().store.set('gc.xp', s);
+  }
+  G.onSeen = function () { addXp(10); };
+  G.onXp = addXp;
+  function streak() {
+    var s = xpState(), t = today(), n = 0;
+    if (!s.days[t]) t--;
+    while (s.days[t]) { n++; t--; }
+    return n;
+  }
+  function levelInfo() {
+    var xp = xpState().xp, lv = Math.floor(xp / 100), name = LEVELS[Math.min(lv, LEVELS.length - 1)];
+    return { xp: xp, lv: lv + 1, name: name, into: xp % 100 };
+  }
+  function strip() {
+    var L = levelInfo(), st = streak();
+    return '<section class="lvl"><div class="lvl-top"><span class="lvl-n">Niveau ' + L.lv + '</span><span class="lvl-name">' + esc(L.name) + '</span>' +
+      '<span class="lvl-st">' + (st ? 'Série : ' + st + (st > 1 ? ' jours' : ' jour') : 'Pas encore de série') + '</span></div>' +
+      '<div class="lvl-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + L.into + '"><i style="width:' + L.into + '%"></i></div>' +
+      '<p class="small lvl-hint">' + L.xp + ' XP. Marquer une fiche comme vue : +10. Bonne réponse (quiz ou carte) : +5.</p></section>';
+  }
+  var prevHero = G.heroExtra;
+  G.heroExtra = function () { return strip() + (prevHero ? prevHero() : ''); };
+
+  /* ---------- quiz ---------- */
+  var Q = { mod: '', queue: [], i: 0, ok: 0, miss: [], picked: null };
+  function quizMods() {
+    return G.mods.filter(function (m) { return G.quizzes.some(function (q) { return G.byId[q.f] && G.byId[q.f].mod === m.id; }); });
+  }
+  function viewQuiz() {
+    I().setTitle('Quiz');
+    var opt = function (v, t) { return '<option value="' + v + '"' + (Q.mod === v ? ' selected' : '') + '>' + t + '</option>'; };
+    var pool = G.quizzes.filter(function (q) { return !Q.mod || (G.byId[q.f] && G.byId[q.f].mod === Q.mod); });
+    var best = I().store.get('gc.quizbest', 0);
+    I().main.innerHTML = head('Quiz', G.quizzes.length + ' questions à choix multiple, avec l\'explication après chaque réponse.') +
+      '<div class="deckctl"><label>Module <select id="qMod">' + opt('', 'Tous les modules') + quizMods().map(function (m) { return opt(m.id, esc(m.t)); }).join('') + '</select></label></div>' +
+      '<div class="stats" style="margin:8px 0 14px"><span><b>' + pool.length + '</b> questions disponibles</span><span>Meilleur score : <b>' + best + ' / 10</b></span></div>' +
+      '<div class="acts"><button class="btn primary" id="qGo"' + (pool.length ? '' : ' disabled') + '>Lancer un quiz de ' + Math.min(10, pool.length) + ' questions</button></div>';
+    document.getElementById('qMod').onchange = function () { Q.mod = this.value; viewQuiz(); };
+    document.getElementById('qGo').onclick = function () {
+      Q.queue = shuffle(pool.slice()).slice(0, 10); Q.i = 0; Q.ok = 0; Q.miss = []; Q.picked = null; drawQ();
+    };
+  }
+  function drawQ() {
+    var q = Q.queue[Q.i];
+    if (!q) {
+      var best = I().store.get('gc.quizbest', 0);
+      if (Q.ok > best) I().store.set('gc.quizbest', Q.ok);
+      var sc = Q.queue.length ? Math.round(Q.ok / Q.queue.length * 10) : 0;
+      I().main.innerHTML = head('Résultat', '') + '<div class="flash"><div class="fq">' + Q.ok + ' bonne' + (Q.ok > 1 ? 's' : '') + ' réponse' + (Q.ok > 1 ? 's' : '') + ' sur ' + Q.queue.length + '</div>' +
+        '<p style="margin-top:10px">+' + (Q.ok * 5) + ' XP. ' + (sc >= 8 ? 'Solide.' : sc >= 5 ? 'Correct, quelques points à revoir.' : 'Relis les fiches ci-dessous, puis recommence.') + '</p>' +
+        (Q.miss.length ? '<div class="sec-title">À revoir</div><ul class="rowlist">' + Q.miss.map(function (m) { var f = G.byId[m.f]; return '<li><a href="#/f/' + m.f + '"><b>' + esc(f ? f.t : m.f) + '</b><span class="small"> ' + esc(m.q) + '</span></a></li>'; }).join('') + '</ul>' : '') +
+        '<div class="acts"><button class="btn primary" id="qAgain">Nouveau quiz</button></div></div>';
+      document.getElementById('qAgain').onclick = viewQuiz;
+      return;
+    }
+    if (!q.opts) { q.opts = shuffle([q.good].concat(q.bad)); }
+    var done = Q.picked !== null;
+    var h = '<div class="crumb"><a href="#/quiz" id="qBack">← Quiz</a> · question ' + (Q.i + 1) + ' / ' + Q.queue.length + '</div><div class="flash"><div class="fq">' + I().inline(q.q) + '</div><div class="opts">';
+    q.opts.forEach(function (o, k) {
+      var cls = 'opt';
+      if (done) { if (o === q.good) cls += ' good'; else if (k === Q.picked) cls += ' bad'; }
+      h += '<button class="' + cls + '" data-k="' + k + '"' + (done ? ' disabled' : '') + '>' + I().inline(o) + '</button>';
+    });
+    h += '</div>';
+    if (done) {
+      var f = G.byId[q.f];
+      h += '<div class="fa"><p><b>' + (q.opts[Q.picked] === q.good ? 'Bonne réponse. ' : 'Pas tout à fait. ') + '</b>' + I().inline(q.why) + '</p>' + (f ? '<p class="small"><a href="#/f/' + f.id + '">Voir la fiche : ' + esc(f.t) + '</a></p>' : '') + '</div>' +
+        '<div class="acts"><button class="btn primary" id="qNext">' + (Q.i + 1 < Q.queue.length ? 'Question suivante' : 'Voir le résultat') + '</button></div>';
+    }
+    I().main.innerHTML = h + '</div>';
+    document.getElementById('qBack').onclick = function (e) { e.preventDefault(); viewQuiz(); };
+    if (!done) {
+      [].forEach.call(document.querySelectorAll('.opt'), function (b) {
+        b.onclick = function () {
+          Q.picked = +b.getAttribute('data-k');
+          if (q.opts[Q.picked] === q.good) { Q.ok++; addXp(5); } else { Q.miss.push(q); addXp(0); }
+          drawQ();
+        };
+      });
+    } else {
+      document.getElementById('qNext').onclick = function () { Q.i++; Q.picked = null; drawQ(); window.scrollTo(0, 0); };
+    }
+  }
+
+  /* ---------- graphiques SVG ---------- */
+  var C = { ink: '#f6f3ee', soft: '#b8b4ad', rule: '#484852', red: '#e50914', gold: '#ffc83d', green: '#4fd8a0', blue: '#6ea8ff' };
+  function svgOpen(w, h) { return '<svg viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg" role="img" style="width:100%;height:auto;font-family:system-ui,sans-serif">'; }
+  function t(x, y, s, o) { o = o || {}; return '<text x="' + x + '" y="' + y + '" fill="' + (o.c || C.soft) + '" font-size="' + (o.s || 12) + '" text-anchor="' + (o.a || 'start') + '"' + (o.w ? ' font-weight="' + o.w + '"' : '') + '>' + s + '</text>'; }
+  function stacked(rows, la, lb, ca, cb) {
+    var W = 640, H = 240, pl = 48, pb = 28, pt = 14, n = rows.length, max = 0;
+    rows.forEach(function (r) { max = Math.max(max, r[1] + r[2]); });
+    if (!max) return '';
+    var bw = Math.min(40, (W - pl - 10) / n * 0.7), step = (W - pl - 10) / n, s = svgOpen(W, H + 24);
+    for (var g = 0; g <= 4; g++) { var y = pt + (H - pt - pb) * (1 - g / 4); s += '<line x1="' + pl + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="' + C.rule + '" stroke-width=".7"/>' + t(pl - 6, y + 4, fmt(max * g / 4, 0), { a: 'end', s: 10 }); }
+    rows.forEach(function (r, k) {
+      var x = pl + step * k + (step - bw) / 2, hh = H - pt - pb, h1 = hh * r[1] / max, h2 = hh * r[2] / max, y0 = pt + hh;
+      s += '<rect x="' + x + '" y="' + (y0 - h1) + '" width="' + bw + '" height="' + h1 + '" fill="' + ca + '"/><rect x="' + x + '" y="' + (y0 - h1 - h2) + '" width="' + bw + '" height="' + h2 + '" fill="' + cb + '"/>';
+      if (n <= 20 || k % Math.ceil(n / 20) === 0) s += t(x + bw / 2, H - 10, r[0], { a: 'middle', s: 10 });
+    });
+    s += '<rect x="' + pl + '" y="' + (H + 6) + '" width="10" height="10" fill="' + ca + '"/>' + t(pl + 14, H + 15, la, { s: 11 }) + '<rect x="' + (pl + 120) + '" y="' + (H + 6) + '" width="10" height="10" fill="' + cb + '"/>' + t(pl + 134, H + 15, lb, { s: 11 });
+    return s + '</svg>';
+  }
+  function bars(rows, color, label) {
+    var W = 640, H = 220, pl = 52, pb = 26, pt = 12, n = rows.length, max = 0;
+    rows.forEach(function (r) { max = Math.max(max, r[1]); });
+    if (!max) return '';
+    var step = (W - pl - 10) / n, bw = Math.min(46, step * 0.7), s = svgOpen(W, H);
+    for (var g = 0; g <= 4; g++) { var y = pt + (H - pt - pb) * (1 - g / 4); s += '<line x1="' + pl + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="' + C.rule + '" stroke-width=".7"/>' + t(pl - 6, y + 4, fmt(max * g / 4, 0), { a: 'end', s: 10 }); }
+    rows.forEach(function (r, k) {
+      var x = pl + step * k + (step - bw) / 2, hh = (H - pt - pb) * r[1] / max;
+      s += '<rect x="' + x + '" y="' + (H - pb - hh) + '" width="' + bw + '" height="' + hh + '" fill="' + color + '"/>' + t(x + bw / 2, H - 8, r[0], { a: 'middle', s: 10 });
+    });
+    return s + t(pl, 10, label || '', { s: 10 }) + '</svg>';
+  }
+
+  /* ---------- outils ---------- */
+  function num(id) { var e = document.getElementById(id); var v = e ? parseFloat(String(e.value).replace(',', '.')) : 0; return isFinite(v) ? v : 0; }
+  function field(id, label, val, step, suffix) {
+    return '<label class="fld"><span>' + label + '</span><input id="' + id + '" type="number" inputmode="decimal" step="' + (step || 'any') + '" value="' + val + '">' + (suffix ? '<em>' + suffix + '</em>' : '') + '</label>';
+  }
+  function sel(id, label, opts, cur) {
+    return '<label class="fld"><span>' + label + '</span><select id="' + id + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
+  }
+  function res(rows) { return '<dl class="res">' + rows.map(function (r) { return '<div' + (r[2] ? ' class="strong"' : '') + '><dt>' + r[0] + '</dt><span class="dots"></span><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>'; }
+  function wire(ids, fn) { ids.forEach(function (id) { var e = document.getElementById(id); if (e) { e.oninput = fn; e.onchange = fn; } }); fn(); }
+
+  var TOOLS = [];
+  function tool(id, title, desc, build) { TOOLS.push({ id: id, t: title, d: desc, b: build }); }
+
+  tool('tva', 'Calculateur de TVA', 'HTVA et TTC, TVA déductible et part non déductible.', function (box) {
+    box.innerHTML = '<div class="form">' + field('v1', 'Montant', 1000, '0.01') + sel('v2', 'Il s\'agit du montant', [['h', 'hors TVA (HTVA)'], ['t', 'TVA comprise (TTC)']], 'h') +
+      sel('v3', 'Taux de TVA', [[21, '21 %'], [12, '12 %'], [6, '6 %'], [0, '0 %']], 21) + field('v4', 'Part de TVA déductible', 100, '1', '%') + '</div><div id="o"></div>' +
+      '<p class="small">Exemple : un véhicule ou un repas de restaurant n\'ont pas une déductibilité de 100 % ; la TVA non déductible s\'ajoute au coût. Vérifie le pourcentage applicable (à vérifier selon le bien ou le service).</p>';
+    wire(['v1', 'v2', 'v3', 'v4'], function () {
+      var m = num('v1'), tx = num('v3') / 100, dp = Math.min(100, Math.max(0, num('v4'))) / 100, ht = document.getElementById('v2').value === 'h' ? m : m / (1 + tx);
+      var tva = ht * tx, ded = tva * dp;
+      document.getElementById('o').innerHTML = res([['Montant HTVA', eur(ht)], ['TVA', eur(tva)], ['Montant TTC', eur(ht + tva), 1], ['TVA déductible (compte 4110)', eur(ded)], ['TVA non déductible (reste en charge)', eur(tva - ded)], ['Coût réel pour l\'entreprise', eur(ht + tva - ded), 1]]);
+    });
+  });
+
+  function schedule(cost, years, meth, m1) {
+    var rate = Math.min(2 / years, 0.4), tot = years * 12, vnc = cost, el = 0, rows = [], y = 0;
+    while (vnc > 0.005 && y < 60) {
+      var months = y === 0 ? m1 : 12, rem = tot - el, d;
+      if (months > rem) months = rem;
+      if (meth === 'l') d = cost / tot * months;
+      else { var ry = rem / 12; d = ry <= 1.0001 ? vnc : Math.max(vnc * rate * (y === 0 ? months / 12 : 1), vnc / ry * (y === 0 ? months / 12 : 1)); }
+      if (d > vnc || rem - months <= 0) d = vnc;
+      rows.push([y + 1, d, vnc - d]); vnc -= d; el += months; y++;
+      if (rem - months <= 0) break;
+    }
+    return rows;
+  }
+  tool('amort', 'Plan d\'amortissement', 'Linéaire ou dégressif, avec prorata temporis la première année.', function (box) {
+    box.innerHTML = '<div class="form">' + field('a1', 'Valeur d\'acquisition (HTVA)', 12000, '0.01', '€') + field('a2', 'Durée d\'utilisation', 5, '1', 'ans') +
+      sel('a3', 'Méthode', [['l', 'Linéaire'], ['d', 'Dégressif']], 'l') + sel('a4', 'Mois d\'utilisation la première année', [[12, '12 (acquis en janvier)'], [9, '9'], [6, '6 (acquis en juillet)'], [3, '3'], [1, '1']], 12) + '</div>' +
+      '<div id="o"></div><p class="small">Taux dégressif = 2 × le taux linéaire, plafonné à 40 %. Le calcul repasse au linéaire sur la valeur restante quand c\'est plus avantageux. Modèle simplifié : suis toujours la règle de ton cours et le choix fiscal admis (à vérifier).</p>';
+    wire(['a1', 'a2', 'a3', 'a4'], function () {
+      var c = num('a1'), n = Math.max(1, Math.round(num('a2'))), meth = document.getElementById('a3').value, m1 = +document.getElementById('a4').value;
+      if (c <= 0) { document.getElementById('o').innerHTML = ''; return; }
+      var rows = schedule(c, n, meth, m1), cum = 0;
+      document.getElementById('o').innerHTML = '<div class="tblwrap"><table><thead><tr><th>Année</th><th>Dotation (630)</th><th>Amortissements cumulés</th><th>Valeur nette</th></tr></thead><tbody>' +
+        rows.map(function (r) { cum += r[1]; return '<tr><td class="r">' + r[0] + '</td><td class="r">' + fmt(r[1]) + '</td><td class="r">' + fmt(cum) + '</td><td class="r">' + fmt(r[2]) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+        '<figure class="fig">' + bars(rows.map(function (r) { return ['An ' + r[0], r[1]]; }), meth === 'l' ? C.blue : C.red, 'Dotation annuelle (€)') + '</figure>';
+    });
+  });
+
+  tool('loan', 'Tableau d\'emprunt', 'Annuités constantes : capital, intérêts et dette restante.', function (box) {
+    box.innerHTML = '<div class="form">' + field('l1', 'Capital emprunté', 100000, '0.01', '€') + field('l2', 'Taux annuel', 4, '0.01', '%') + field('l3', 'Durée', 10, '1', 'ans') +
+      sel('l4', 'Remboursement', [[12, 'Mensuel'], [4, 'Trimestriel'], [1, 'Annuel']], 12) + '</div><div id="o"></div>' +
+      '<p class="small">Taux périodique = taux annuel divisé par le nombre de périodes (taux proportionnel). Un taux actuariel équivalent donnerait un résultat légèrement différent : vérifie la convention du contrat.</p>';
+    wire(['l1', 'l2', 'l3', 'l4'], function () {
+      var C0 = num('l1'), r = num('l2') / 100, ny = Math.max(1, Math.round(num('l3'))), p = +document.getElementById('l4').value, i = r / p, n = ny * p;
+      if (C0 <= 0) { document.getElementById('o').innerHTML = ''; return; }
+      var a = i ? C0 * i / (1 - Math.pow(1 + i, -n)) : C0 / n, bal = C0, ti = 0, yr = [];
+      for (var k = 1; k <= n; k++) {
+        var it = bal * i, cp = a - it; bal -= cp; ti += it;
+        var y = Math.ceil(k / p) - 1; if (!yr[y]) yr[y] = [y + 1, 0, 0, 0]; yr[y][1] += cp; yr[y][2] += it; yr[y][3] = Math.max(0, bal);
+      }
+      var first = C0 * i;
+      document.getElementById('o').innerHTML = res([['Échéance constante', eur(a), 1], ['Total des intérêts', eur(ti)], ['Coût total (capital + intérêts)', eur(C0 + ti)], ['Première échéance : intérêts (650)', eur(first)], ['Première échéance : capital remboursé (173)', eur(a - first)]]) +
+        '<div class="tblwrap"><table><thead><tr><th>Année</th><th>Capital</th><th>Intérêts</th><th>Dette restante</th></tr></thead><tbody>' +
+        yr.map(function (r) { return '<tr><td class="r">' + r[0] + '</td><td class="r">' + fmt(r[1]) + '</td><td class="r">' + fmt(r[2]) + '</td><td class="r">' + fmt(r[3]) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+        '<figure class="fig">' + stacked(yr.map(function (r) { return ['An ' + r[0], r[1], r[2]]; }), 'Capital', 'Intérêts', C.blue, C.red) + '</figure>';
+    });
+  });
+
+  tool('seuil', 'Seuil de rentabilité', 'Chiffre d\'affaires à atteindre pour couvrir toutes les charges.', function (box) {
+    box.innerHTML = '<div class="form">' + field('s1', 'Chiffre d\'affaires prévu', 500000, '1000', '€') + field('s2', 'Charges variables', 60, '1', '% du CA') + field('s3', 'Charges fixes', 120000, '1000', '€') + '</div><div id="o"></div>' +
+      '<p class="small">Exemple du cours : CA 500 000, marge sur coûts variables 40 %, charges fixes 120 000, seuil de rentabilité 300 000.</p>';
+    wire(['s1', 's2', 's3'], function () {
+      var ca = num('s1'), cv = Math.min(100, Math.max(0, num('s2'))) / 100, fx = num('s3'), tm = 1 - cv, seuil = tm > 0 ? fx / tm : NaN;
+      var rs = ca * tm - fx, W = 640, H = 250, pl = 52, pb = 26, pt = 12, mx = Math.max(ca, seuil || 0) * 1.1, my = Math.max(ca, fx + cv * mx) * 1.05;
+      function X(v) { return pl + (W - pl - 10) * v / mx; } function Y(v) { return H - pb - (H - pb - pt) * v / my; }
+      var s = svgOpen(W, H);
+      for (var g = 0; g <= 4; g++) { var yy = Y(my * g / 4); s += '<line x1="' + pl + '" x2="' + W + '" y1="' + yy + '" y2="' + yy + '" stroke="' + C.rule + '" stroke-width=".7"/>' + t(pl - 6, yy + 4, fmt(my * g / 4 / 1000, 0) + ' k', { a: 'end', s: 10 }); }
+      s += '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(mx) + '" y2="' + Y(mx) + '" stroke="' + C.green + '" stroke-width="2.5"/>' +
+        '<line x1="' + X(0) + '" y1="' + Y(fx) + '" x2="' + X(mx) + '" y2="' + Y(fx + cv * mx) + '" stroke="' + C.red + '" stroke-width="2.5"/>' +
+        '<line x1="' + X(0) + '" y1="' + Y(fx) + '" x2="' + X(mx) + '" y2="' + Y(fx) + '" stroke="' + C.soft + '" stroke-dasharray="4 4"/>';
+      if (isFinite(seuil)) s += '<circle cx="' + X(seuil) + '" cy="' + Y(seuil) + '" r="6" fill="' + C.gold + '"/>' + t(X(seuil) + 10, Y(seuil) + 18, 'Seuil ' + fmt(seuil, 0), { c: C.gold, w: 700 });
+      s += '<line x1="' + X(ca) + '" y1="' + Y(0) + '" x2="' + X(ca) + '" y2="' + pt + '" stroke="' + C.blue + '" stroke-dasharray="3 3"/>' + t(X(ca) - 4, 24, 'CA prévu', { a: 'end', c: C.blue });
+      s += '<rect x="' + (pl + 6) + '" y="' + (pt + 2) + '" width="10" height="10" fill="' + C.green + '"/>' + t(pl + 20, pt + 11, 'Chiffre d\'affaires', { s: 11 }) + '<rect x="' + (pl + 6) + '" y="' + (pt + 18) + '" width="10" height="10" fill="' + C.red + '"/>' + t(pl + 20, pt + 27, 'Coûts totaux', { s: 11 }) + '</svg>';
+      document.getElementById('o').innerHTML = res([['Marge sur coûts variables', eur(ca * tm)], ['Taux de marge sur coûts variables', fmt(tm * 100, 1) + ' %'], ['Seuil de rentabilité', isFinite(seuil) ? eur(seuil) : 'impossible (marge nulle)', 1],
+        ['Point mort', isFinite(seuil) && ca ? fmt(seuil / ca * 12, 1) + ' mois de CA' : '–'], ['Marge de sécurité', isFinite(seuil) && ca ? eur(ca - seuil) + ' (' + fmt((ca - seuil) / ca * 100, 1) + ' %)' : '–'], ['Résultat au CA prévu', eur(rs), 1]]) + '<figure class="fig">' + s + '</figure>';
+    });
+  });
+
+  tool('fr', 'FRN, BFR et ratios', 'Équilibre financier à partir des postes d\'un bilan.', function (box) {
+    box.innerHTML = '<div class="form">' + field('f1', 'Capitaux propres', 400, '1') + field('f2', 'Dettes à plus d\'un an', 250, '1') + field('f3', 'Actifs immobilisés', 500, '1') + field('f4', 'Stocks', 150, '1') + field('f5', 'Créances à un an au plus', 200, '1') +
+      field('f6', 'Disponibilités', 50, '1') + field('f7', 'Dettes d\'exploitation à un an au plus', 200, '1') + field('f8', 'Dettes financières à un an au plus', 50, '1') + '</div><div id="o"></div>' +
+      '<p class="small">Saisis les montants dans la même unité (par exemple en milliers d\'euros).</p>';
+    var ids = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8'];
+    wire(ids, function () {
+      var cp = num('f1'), dl = num('f2'), im = num('f3'), st = num('f4'), cr = num('f5'), di = num('f6'), de = num('f7'), df = num('f8');
+      var act = im + st + cr + di, pas = cp + dl + de + df, frn = cp + dl - im, bfr = st + cr - de, tn = frn - bfr, dct = de + df;
+      var warn = Math.abs(act - pas) > 0.005 ? '<div class="note"><p>Le bilan n\'est pas équilibré : actif ' + fmt(act, 0) + ', passif ' + fmt(pas, 0) + '. Vérifie les montants.</p></div>' : '';
+      document.getElementById('o').innerHTML = warn + res([['Fonds de roulement net (FRN)', fmt(frn, 0), 1], ['Besoin en fonds de roulement (BFR)', fmt(bfr, 0), 1], ['Trésorerie nette (FRN − BFR)', fmt(tn, 0), 1], ['Contrôle : disponibilités − dettes financières CT', fmt(di - df, 0)],
+        ['Liquidité générale', dct ? fmt((st + cr + di) / dct) : '–'], ['Liquidité réduite', dct ? fmt((cr + di) / dct) : '–'], ['Solvabilité (capitaux propres / total passif)', pas ? fmt(cp / pas * 100, 1) + ' %' : '–'], ['Total du bilan', fmt(act, 0)]]) +
+        '<p class="small">Lecture : ' + (frn >= bfr ? 'le fonds de roulement finance le besoin en fonds de roulement, la trésorerie est positive.' : 'le besoin dépasse le fonds de roulement : la différence est financée par des dettes à court terme.') + '</p>';
+    });
+  });
+
+  tool('wilson', 'Quantité économique (Wilson)', 'Taille de commande qui minimise passation + possession.', function (box) {
+    box.innerHTML = '<div class="form">' + field('w1', 'Demande annuelle', 12000, '1', 'unités') + field('w2', 'Coût de passation d\'une commande', 150, '0.01', '€') + field('w3', 'Prix d\'achat unitaire', 25, '0.01', '€') + field('w4', 'Taux de possession annuel', 20, '0.1', '%') + '</div><div id="o"></div>';
+    wire(['w1', 'w2', 'w3', 'w4'], function () {
+      var D = num('w1'), c = num('w2'), p = num('w3'), tp = num('w4') / 100, h = p * tp;
+      if (D <= 0 || c <= 0 || h <= 0) { document.getElementById('o').innerHTML = ''; return; }
+      var q = Math.sqrt(2 * D * c / h), n = D / q;
+      function cost(Q) { return D / Q * c + Q / 2 * h; }
+      var rows = [Math.round(q / 2), Math.round(q), Math.round(q * 2)].map(function (Q) { return '<tr><td class="r">' + fmt(Q, 0) + '</td><td class="r">' + fmt(D / Q * c) + '</td><td class="r">' + fmt(Q / 2 * h) + '</td><td class="r">' + fmt(cost(Q)) + '</td></tr>'; }).join('');
+      document.getElementById('o').innerHTML = res([['Quantité économique Q*', fmt(q, 0) + ' unités', 1], ['Commandes par an', fmt(n, 1)], ['Intervalle entre commandes', fmt(365 / n, 0) + ' jours'], ['Coût total minimal', eur(cost(q)), 1]]) +
+        '<div class="tblwrap"><table><thead><tr><th>Quantité commandée</th><th>Passation</th><th>Possession</th><th>Total</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '<p class="small">Q* = √(2 × D × coût de passation / coût de possession unitaire). Au point Q*, passation et possession s\'égalisent.</p>';
+    });
+  });
+
+  function viewTools(id) {
+    I().setTitle('Outils');
+    var tl = null; TOOLS.forEach(function (x) { if (x.id === id) tl = x; });
+    if (!tl) {
+      I().main.innerHTML = head('Outils', 'Des calculateurs pour vérifier tes exercices et comprendre l\'effet de chaque donnée.') +
+        '<div class="tiles">' + TOOLS.map(function (x, k) { return I().tile('#/outils/' + x.id, x.t.charAt(0), x.t, x.d, '', 0, (k % 5) + 1); }).join('') + '</div>';
+      return;
+    }
+    I().main.innerHTML = '<div class="crumb"><a href="#/outils">← Outils</a></div><h1 style="font-size:1.5rem;font-weight:600">' + esc(tl.t) + '</h1><p class="lead small" style="margin:6px 0 14px">' + esc(tl.d) + '</p><div id="tb"></div>';
+    tl.b(document.getElementById('tb'));
+  }
+
+  /* ---------- explorateur de comptes ---------- */
+  var ACC = [
+    ['100', 'Capital', 'C', 'capital-apports'], ['110', 'Apport disponible (SRL)', 'C', 'capital-apports'], ['111', 'Apport indisponible (SRL)', 'C', 'capital-apports'], ['130', 'Réserve légale', 'C', 'reserves'], ['133', 'Réserves disponibles', 'C', 'reserves'],
+    ['140', 'Bénéfice reporté', 'C', 'affectation-resultat'], ['141', 'Perte reportée', 'D', 'affectation-resultat'], ['15', 'Subsides en capital', 'C', 'subsides-capital'], ['16', 'Provisions pour risques et charges', 'C', 'provisions'],
+    ['172', 'Dettes de location-financement', 'C', 'location-financement'], ['173', 'Dettes envers les établissements de crédit (long terme)', 'C', 'emprunts-long-terme'],
+    ['20', 'Frais d\'établissement', 'D', 'immo-typologie'], ['21', 'Immobilisations incorporelles', 'D', 'immo-typologie'], ['22', 'Terrains et constructions', 'D', 'immo-typologie'], ['23', 'Installations, machines et outillage', 'D', 'immo-typologie'],
+    ['24', 'Mobilier et matériel roulant', 'D', 'immo-typologie'], ['25', 'Immobilisations en location-financement', 'D', 'location-financement'], ['26', 'Autres immobilisations corporelles', 'D', 'immo-typologie'], ['27', 'Immobilisations en cours et acomptes versés', 'D', 'immo-typologie'], ['28', 'Immobilisations financières', 'D', 'immo-typologie'],
+    ['30', 'Approvisionnements : matières premières', 'D', 'stocks-cloture'], ['31', 'Approvisionnements : fournitures', 'D', 'stocks-cloture'], ['33', 'Produits finis', 'D', 'stocks-cloture'], ['34', 'Marchandises', 'D', 'stocks-cloture'],
+    ['400', 'Clients', 'D', 'documents-commerciaux'], ['401', 'Effets à recevoir', 'D', 'effets-commerce'], ['404', 'Produits à recevoir', 'D', 'regularisations'], ['406', 'Acomptes versés', 'D', 'acomptes'], ['407', 'Clients douteux', 'D', 'creances-douteuses'], ['409', 'Réductions de valeur actées sur créances', 'C', 'creances-douteuses'],
+    ['4110', 'TVA à récupérer', 'D', 'tva-mecanisme'], ['412', 'Impôts et versements anticipés à récupérer', 'D', 'versements-anticipes'],
+    ['440', 'Fournisseurs', 'C', 'documents-commerciaux'], ['441', 'Effets à payer', 'C', 'effets-commerce'], ['444', 'Factures à recevoir', 'C', 'regularisations'], ['46', 'Acomptes reçus sur commandes', 'C', 'acomptes'],
+    ['4510', 'TVA à payer', 'C', 'tva-declaration'], ['4530', 'Précompte professionnel retenu', 'C', 'salaires'], ['4540', 'ONSS (cotisations sociales)', 'C', 'salaires'], ['4550', 'Rémunérations nettes dues', 'C', 'salaires'], ['4560', 'Pécule de vacances', 'C', 'salaires'],
+    ['4900', 'Charges à reporter', 'D', 'regularisations'], ['4910', 'Produits acquis', 'D', 'regularisations'], ['4920', 'Charges à imputer', 'C', 'regularisations'], ['4930', 'Produits à reporter', 'C', 'regularisations'], ['499', 'Compte d\'attente', 'D/C', 'balance-verification'],
+    ['550', 'Banque (compte courant)', 'D', 'rapprochement-bancaire'], ['57', 'Caisse', 'D', 'journaux-grand-livre'], ['580', 'Virements internes', 'D/C', 'journaux-grand-livre'],
+    ['600', 'Achats de matières premières', 'D', 'partie-double'], ['604', 'Achats de marchandises', 'D', 'partie-double'], ['608', 'Remises, ristournes et rabais obtenus', 'C', 'rrr-escompte'], ['609', 'Variation des stocks', 'D/C', 'stocks-cloture'],
+    ['61', 'Services et biens divers', 'D', 'pcmn-structure'], ['620', 'Rémunérations', 'D', 'salaires'], ['621', 'Cotisations patronales de sécurité sociale', 'D', 'salaires'], ['630', 'Dotations aux amortissements', 'D', 'amortissement-lineaire'], ['6340', 'Réductions de valeur sur créances commerciales', 'D', 'creances-douteuses'],
+    ['650', 'Charges des dettes (intérêts)', 'D', 'emprunts-long-terme'], ['670', 'Impôts belges sur le résultat', 'D', 'isoc-base'],
+    ['690', 'Perte reportée de l\'exercice précédent', 'D', 'affectation-resultat'], ['691', 'Dotation à la réserve légale', 'D', 'affectation-resultat'], ['693', 'Bénéfice à reporter', 'D', 'affectation-resultat'], ['694', 'Rémunération du capital (dividendes)', 'D', 'affectation-resultat'],
+    ['700', 'Ventes de marchandises', 'C', 'partie-double'], ['706', 'Prestations de services', 'C', 'partie-double'], ['708', 'Remises, ristournes et rabais accordés', 'D', 'rrr-escompte'], ['753', 'Subsides en capital', 'C', 'subsides-capital'], ['763', 'Plus-values sur réalisation d\'immobilisations', 'C', 'cession-immo'],
+    ['9904', 'Résultat de l\'exercice', 'D/C', 'compte-resultats'], ['9905', 'Résultat à affecter', 'D/C', 'affectation-resultat']
+  ].filter(function (a) { return true; });
+  var CLS = { 1: 'Fonds propres, provisions et dettes à plus d\'un an', 2: 'Immobilisations', 3: 'Stocks et commandes en cours', 4: 'Créances et dettes à un an au plus', 5: 'Placements et trésorerie', 6: 'Charges', 7: 'Produits', 9: 'Comptes de résultat et d\'affectation' };
+  function sens(s) { return s === 'D' ? 'Débit' : s === 'C' ? 'Crédit' : 'Débit ou crédit'; }
+  function viewAcc(q) {
+    I().setTitle('Plan comptable');
+    var qq = (q || '').trim(), nq = I().norm(qq);
+    function match(a) { if (!nq) return true; return a[0].indexOf(nq) === 0 || I().norm(a[1]).indexOf(nq) >= 0; }
+    I().main.innerHTML = head('Explorateur de comptes', 'Les comptes utilisés dans ce guide, avec leur sens normal. Ton plan comptable peut détailler davantage : suis toujours celui de ton cours.') +
+      '<form onsubmit="return false"><input id="accq" class="accq" type="search" placeholder="Numéro ou mot : 4510, banque, amortissement…" value="' + esc(qq) + '" autocomplete="off"></form><div id="accl"></div>';
+    function draw() {
+      var v = document.getElementById('accq').value, n2 = I().norm(v.trim());
+      var list = ACC.filter(function (a) { return !n2 || a[0].indexOf(n2) === 0 || I().norm(a[1]).indexOf(n2) >= 0; });
+      var h = '';
+      if (!list.length) h = '<p class="small">Aucun compte ne correspond. Essaie un numéro de classe (par exemple 4) ou un mot du libellé.</p>';
+      [1, 2, 3, 4, 5, 6, 7, 9].forEach(function (c) {
+        var l = list.filter(function (a) { return a[0].charAt(0) === String(c); });
+        if (!l.length) return;
+        h += '<div class="sec-title">Classe ' + c + ' · ' + CLS[c] + '</div><div class="tblwrap"><table class="acc"><tbody>' + l.map(function (a) {
+          var f = G.byId[a[3]];
+          return '<tr><td class="num">' + a[0] + '</td><td>' + esc(a[1]) + (f ? '<br><a class="small" href="#/f/' + f.id + '">' + esc(f.t) + '</a>' : '') + '</td><td class="sens s' + a[2].replace('/', '') + '">' + sens(a[2]) + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+      });
+      document.getElementById('accl').innerHTML = h;
+    }
+    document.getElementById('accq').oninput = draw; draw();
+  }
+
+  /* ---------- schémas ---------- */
+  G.figs.bilan = function () {
+    var s = svgOpen(640, 250);
+    s += '<rect x="20" y="20" width="285" height="34" fill="' + C.blue + '"/>' + t(162, 42, 'ACTIF : ce que possède l\'entreprise', { a: 'middle', c: '#10131a', w: 700, s: 13 }) +
+      '<rect x="335" y="20" width="285" height="34" fill="' + C.red + '"/>' + t(477, 42, 'PASSIF : comment il est financé', { a: 'middle', c: '#fff', w: 700, s: 13 });
+    s += '<rect x="20" y="58" width="285" height="104" fill="#2f3f5f"/>' + t(32, 82, 'Immobilisations (classe 2)', { c: C.ink }) + t(32, 102, 'Stocks (classe 3)', { c: C.ink }) + t(32, 122, 'Créances (classe 4)', { c: C.ink }) + t(32, 142, 'Trésorerie (classe 5)', { c: C.ink });
+    s += '<rect x="20" y="162" width="285" height="0" fill="none"/>' +
+      '<rect x="335" y="58" width="285" height="60" fill="#5a1d26"/>' + t(347, 82, 'Capitaux propres (classe 1)', { c: C.ink }) + t(347, 102, 'apports + réserves + résultat', { s: 11 }) +
+      '<rect x="335" y="118" width="285" height="44" fill="#3d2a30"/>' + t(347, 144, 'Dettes (classes 1, 4)', { c: C.ink });
+    s += '<line x1="20" y1="190" x2="620" y2="190" stroke="' + C.gold + '" stroke-width="2"/>' + t(320, 214, 'Total actif = total passif', { a: 'middle', c: C.gold, w: 700, s: 15 }) + t(320, 236, 'Actif = Capitaux propres + Dettes', { a: 'middle', s: 12 });
+    return s + '</svg>';
+  };
+  G.figs.chaineTva = function () {
+    var s = svgOpen(640, 190), bx = [[20, 'Fournisseur', 'vend 1 000 HTVA', 'TVA facturée 210'], [235, 'Entreprise', 'revend 1 500 HTVA', 'TVA facturée 315'], [450, 'Client final', 'paie 1 815 TTC', 'supporte 315']];
+    bx.forEach(function (b, k) {
+      s += '<rect x="' + b[0] + '" y="30" width="170" height="92" rx="8" fill="#2f2f37" stroke="' + C.rule + '"/>' + t(b[0] + 85, 54, b[1], { a: 'middle', c: C.ink, w: 700, s: 14 }) + t(b[0] + 85, 78, b[2], { a: 'middle', s: 12 }) + t(b[0] + 85, 100, b[3], { a: 'middle', c: C.gold, s: 12 });
+      if (k < 2) s += '<path d="M' + (b[0] + 174) + ' 76 L' + (b[0] + 207) + ' 76" stroke="' + C.red + '" stroke-width="2.5"/><path d="M' + (b[0] + 207) + ' 76 l-7 -5 v10 z" fill="' + C.red + '"/>';
+    });
+    s += t(320, 154, 'L\'entreprise déduit 210 et reverse 315 − 210 = 105 à l\'État.', { a: 'middle', c: C.ink, s: 13 }) + t(320, 174, 'Elle ne garde rien : la TVA pèse sur le client final. (Exemple à 21 %)', { a: 'middle', s: 11 });
+    return s + '</svg>';
+  };
+  G.figs.amort = function () {
+    var lin = schedule(12000, 5, 'l', 12), deg = schedule(12000, 5, 'd', 12), W = 640, H = 240, pl = 46, pb = 28, pt = 16, s = svgOpen(W, H + 22), n = 6;
+    function X(i) { return pl + (W - pl - 20) * i / (n - 1); } function Y(v) { return H - pb - (H - pb - pt) * v / 12000; }
+    for (var g = 0; g <= 4; g++) { var yy = Y(12000 * g / 4); s += '<line x1="' + pl + '" x2="' + W + '" y1="' + yy + '" y2="' + yy + '" stroke="' + C.rule + '" stroke-width=".7"/>' + t(pl - 6, yy + 4, fmt(12000 * g / 4, 0), { a: 'end', s: 10 }); }
+    function path(rows, c) { var p = 'M' + X(0) + ' ' + Y(12000); rows.forEach(function (r, k) { p += ' L' + X(k + 1) + ' ' + Y(r[2]); }); return '<path d="' + p + '" fill="none" stroke="' + c + '" stroke-width="3"/>'; }
+    s += path(lin, C.blue) + path(deg, C.red);
+    for (var k = 0; k < n; k++) s += t(X(k), H - 10, 'Fin an ' + k, { a: 'middle', s: 10 });
+    s += '<rect x="' + (pl + 10) + '" y="' + (H + 4) + '" width="10" height="10" fill="' + C.blue + '"/>' + t(pl + 24, H + 13, 'Linéaire', { s: 11 }) + '<rect x="' + (pl + 100) + '" y="' + (H + 4) + '" width="10" height="10" fill="' + C.red + '"/>' + t(pl + 114, H + 13, 'Dégressif (40 %)', { s: 11 }) + t(W - 10, 14, 'Valeur nette comptable d\'un bien de 12 000 sur 5 ans', { a: 'end', s: 10 });
+    return s + '</svg>';
+  };
+  G.figs.seuil = function () {
+    var W = 640, H = 230, pl = 50, pb = 26, pt = 12, mx = 550, my = 520, s = svgOpen(W, H);
+    function X(v) { return pl + (W - pl - 10) * v / mx; } function Y(v) { return H - pb - (H - pb - pt) * v / my; }
+    for (var g = 0; g <= 4; g++) { var yy = Y(my * g / 4); s += '<line x1="' + pl + '" x2="' + W + '" y1="' + yy + '" y2="' + yy + '" stroke="' + C.rule + '" stroke-width=".7"/>' + t(pl - 6, yy + 4, fmt(my * g / 4, 0) + ' k', { a: 'end', s: 10 }); }
+    s += '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(mx) + '" y2="' + Y(mx) + '" stroke="' + C.green + '" stroke-width="2.5"/><line x1="' + X(0) + '" y1="' + Y(120) + '" x2="' + X(mx) + '" y2="' + Y(120 + 0.6 * mx) + '" stroke="' + C.red + '" stroke-width="2.5"/><line x1="' + X(0) + '" y1="' + Y(120) + '" x2="' + X(mx) + '" y2="' + Y(120) + '" stroke="' + C.soft + '" stroke-dasharray="4 4"/>' +
+      '<circle cx="' + X(300) + '" cy="' + Y(300) + '" r="6" fill="' + C.gold + '"/>' + t(X(300) + 10, Y(300) + 20, 'Seuil : 300 k', { c: C.gold, w: 700 }) + t(X(5), Y(120) - 6, 'Charges fixes : 120 k', { s: 11 }) +
+      '<line x1="' + X(500) + '" y1="' + Y(0) + '" x2="' + X(500) + '" y2="' + pt + '" stroke="' + C.blue + '" stroke-dasharray="3 3"/>' + t(X(500) - 4, 24, 'CA : 500 k', { a: 'end', c: C.blue }) +
+      t(X(150), Y(150) - 52, 'Chiffre d\'affaires', { c: C.green, s: 11 }) + t(X(60), Y(120 + 0.6 * 60) - 22, 'Coûts totaux', { c: C.red, s: 11 }) + t(X(420), H - 8, 'Zone de bénéfice →', { c: C.green, s: 11 });
+    return s + '</svg>';
+  };
+  G.figs.cloture = function () {
+    var steps = ['Balance provisoire', 'Lettrage et rapprochements', 'Amortissements', 'Stocks', 'Réductions de valeur', 'Provisions', 'Régularisations', 'Impôt estimé', 'Affectation', 'Dépôt des comptes'], s = svgOpen(640, 150);
+    s += '<line x1="30" y1="62" x2="610" y2="62" stroke="' + C.rule + '" stroke-width="3"/>';
+    steps.forEach(function (n, k) {
+      var x = 30 + 580 * k / 9, up = k % 2 === 0;
+      s += '<circle cx="' + x + '" cy="62" r="11" fill="' + (k === 0 ? C.gold : C.red) + '"/>' + t(x, 66, k + 1, { a: 'middle', c: k === 0 ? '#1f1f24' : '#fff', w: 700, s: 11 }) + t(x, up ? 36 : 96, n, { a: 'middle', c: C.ink, s: 10.5 });
+    });
+    return s + t(320, 132, 'Ordre usuel, à adapter à l\'entreprise et à ton cours', { a: 'middle', s: 11 }) + '</svg>';
+  };
+
+
+  /* ---------- vidéo ---------- */
+  var VID = 'yS1RQWq5DxQ';
+  function viewVideo() {
+    I().setTitle('Vidéo');
+    I().main.innerHTML = head('Vidéo : la compta belge en 1h30', 'Un cours complet pour débutants, en français, par la chaîne GautEco. Utile pour une vue d\'ensemble avant de plonger dans les fiches.') +
+      '<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/' + VID + '" title="Cours complet de comptabilité en Belgique" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' +
+      '<div class="acts"><a class="btn primary" href="https://www.youtube.com/watch?v=' + VID + '" target="_blank" rel="noopener">Ouvrir sur YouTube</a></div>' +
+      '<p class="small">La vidéo a besoin d\'une connexion internet. Si le lecteur ne s\'affiche pas, utilise le bouton ci-dessus.</p>' +
+      '<div class="sec-title">Ce que la vidéo couvre</div><ul class="rowlist">' +
+      [['partie-double', 'Définition de la comptabilité et obligation légale'], ['principes-comptables', 'Règles comptables légales'], ['amortissement-lineaire', 'Amortissements linéaire et dégressif'], ['patrimoine-bilan', 'Bilan et lecture des comptes annuels'], ['pcmn-structure', 'Plan comptable minimum normalisé (PCMN)'], ['ouverture-cloture', 'Comptes en T, ouverture, clôture, balance'], ['compte-resultats', 'Compte de résultats : exploitation, financier, exceptionnel'], ['journaux-grand-livre', 'Journaux et écritures'], ['tva-declaration', 'TVA : déclaration, TVA à récupérer ou à payer']].map(function (x) {
+        var f = G.byId[x[0]]; return '<li><a href="#/f/' + x[0] + '"><b>' + esc(x[1]) + '</b>' + (f ? '<span class="small"> Fiche : ' + esc(f.t) + '</span>' : '') + '</a></li>';
+      }).join('') + '</ul>' +
+      '<div class="note"><p>Le contenu est un résumé généraliste : pour tes examens, tes fiches et ton syllabus restent la référence.</p></div>';
+  }
+  G.routes.push({ re: /^#\/video/, fn: function () { viewVideo(); } });
+  G.sideLinks.push(['#/video', 'Vidéo : la compta en 1h30']);
+
+  /* ---------- routes, liens, accueil ---------- */
+  G.routes.push({ re: /^#\/quiz/, fn: function () { viewQuiz(); } });
+  G.routes.push({ re: /^#\/outils(?:\/([\w-]+))?/, fn: function (m) { viewTools(m[1]); } });
+  G.routes.push({ re: /^#\/comptes(?:\/(.*))?/, fn: function (m) { viewAcc(m[1] ? decodeURIComponent(m[1]) : ''); } });
+  G.sideLinks.push(['#/quiz', 'Quiz (QCM)'], ['#/outils', 'Outils de calcul'], ['#/comptes', 'Explorateur de comptes']);
+  var prevHome = G.homeExtra;
+  G.homeExtra = function () {
+    var h = prevHome ? prevHome() : '';
+    return h.replace(/<\/div>\s*$/, I().tile('#/quiz', 'Q', 'Quiz', 'QCM avec explication, par module ou sur tout le guide.', G.quizzes.length + ' questions', 0, 2) +
+      I().tile('#/outils', 'Σ', 'Outils de calcul', 'TVA, amortissement, emprunt, seuil de rentabilité, FRN/BFR, Wilson.', TOOLS.length + ' outils', 0, 3) +
+      I().tile('#/video', '▶', 'Vidéo : la compta en 1h30', 'Cours complet pour débutants, avec renvoi vers les fiches.', 'YouTube', 0, 5) +
+      I().tile('#/comptes', '№', 'Explorateur de comptes', 'Cherche un compte par numéro ou par mot, avec son sens normal.', ACC.length + ' comptes', 0, 4) + '</div>');
   };
 })();
 
